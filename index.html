@@ -143,36 +143,27 @@
       margin-bottom: 14px;
     }
 
-    .mood-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 540px) {
-      .mood-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .mood-btn {
-      padding: 16px 12px;
-      border-radius: 14px;
-      border: 2px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-      font-weight: 600;
+    .big-coucou-btn {
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #257be8, #1556aa);
+      color: #ffffff;
+      font-size: 1.18rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow: 0 8px 18px rgba(21, 86, 170, 0.22);
+      transition: transform 0.1s ease, background 0.15s ease;
+      margin-bottom: 12px;
     }
 
-    .mood-btn:hover,
-    .mood-btn.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary-dark);
+    .big-coucou-btn:hover {
+      background: linear-gradient(135deg, #1d6fd8, #10458a);
+    }
+
+    .big-coucou-btn:active {
+      transform: scale(0.99);
     }
 
     .status-banner {
@@ -180,22 +171,12 @@
       border-radius: 12px;
       font-size: 0.95rem;
       font-weight: 600;
-      margin-top: 8px;
+      margin-top: 4px;
     }
 
     .status-good {
       background: var(--success-bg);
       color: var(--success-text);
-    }
-
-    .status-tired {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-    }
-
-    .status-call {
-      background: var(--alert-bg);
-      color: var(--alert-text);
     }
 
     .note-box {
@@ -345,7 +326,7 @@
             <div class="brand-sub">Proche suivi : <strong id="lovedOneName">Mamie Jeanne</strong></div>
           </div>
         </div>
-        <div class="plan-pill" id="planBadge">Formule Gratuite (1 proche + 1 membre)</div>
+        <div class="plan-pill" id="planBadge">Formule Gratuite (1/1 membre)</div>
       </div>
 
       <div class="tabs">
@@ -362,22 +343,14 @@
     <section id="viewLovedOne">
       <div class="card">
         <h2>Faire un Petit Coucou</h2>
-        <p class="hint">Appuyez simplement sur le bouton qui correspond à votre journée.</p>
+        <p class="hint">Appuyez simplement sur le gros bouton pour prévenir votre famille.</p>
 
-        <div class="mood-grid">
-          <button class="mood-btn" id="mood-good" onclick="sendCheckIn('good')">
-            Tout va bien
-          </button>
-          <button class="mood-btn" id="mood-tired" onclick="sendCheckIn('tired')">
-            Un peu fatiguée
-          </button>
-          <button class="mood-btn" id="mood-call" onclick="sendCheckIn('call_needed')">
-            Besoin d'un appel
-          </button>
-        </div>
+        <button type="button" class="big-coucou-btn" id="sendCoucouBtn" onclick="sendCheckIn()">
+          Envoyer mon Petit Coucou
+        </button>
 
         <div id="checkInStatus" class="status-banner status-good">
-          Dernier Petit Coucou : Tout va bien — envoyé aujourd'hui à 09h15
+          Dernier Petit Coucou : aujourd'hui à 09h15
         </div>
       </div>
 
@@ -400,9 +373,9 @@
     <section id="viewFamily" class="hidden">
       <div class="card">
         <h2>Dernier Petit Coucou de Mamie Jeanne</h2>
-        <p class="hint">Mise à jour en direct dès qu'un statut est envoyé.</p>
+        <p class="hint">Mise à jour en direct dès qu'un Petit Coucou est envoyé.</p>
         <div id="familyCheckInStatus" class="status-banner status-good">
-          Tout va bien — aujourd'hui à 09h15
+          Dernier Petit Coucou : aujourd'hui à 09h15
         </div>
       </div>
 
@@ -458,8 +431,6 @@
       isPaid: false,
       lovedOne: "Mamie Jeanne",
       checkIn: {
-        mood: "good",
-        label: "Tout va bien",
         time: "09h15"
       },
       note: {
@@ -487,17 +458,15 @@
       render();
     }
 
-    function sendCheckIn(mood) {
-      const labels = {
-        good: "Tout va bien",
-        tired: "Un peu fatiguée",
-        call_needed: "Besoin d'un appel"
-      };
+    function sendCheckIn() {
       state.checkIn = {
-        mood,
-        label: labels[mood],
         time: formatNow()
       };
+      const btn = document.getElementById("sendCoucouBtn");
+      btn.textContent = "Petit Coucou envoyé ✓";
+      setTimeout(() => {
+        btn.textContent = "Envoyer mon Petit Coucou";
+      }, 1500);
       render();
     }
 
@@ -569,35 +538,20 @@
     function render() {
       document.getElementById("lovedOneName").textContent = state.lovedOne;
 
-      // Plan badge
       const planBadge = document.getElementById("planBadge");
       planBadge.textContent = state.isPaid
         ? `Formule Famille • 6 €/mois (${state.members.length}/6 membres)`
         : `Formule Gratuite (${state.members.length}/1 membre)`;
 
-      // Mood selection & banner
-      ["good", "tired", "call_needed"].forEach((m) => {
-        const idMap = { good: "mood-good", tired: "mood-tired", call_needed: "mood-call" };
-        document.getElementById(idMap[m]).classList.toggle("selected", state.checkIn.mood === m);
-      });
-
-      const bannerClass =
-        state.checkIn.mood === "good"
-          ? "status-good"
-          : state.checkIn.mood === "tired"
-          ? "status-tired"
-          : "status-call";
-
-      const checkInText = `${state.checkIn.label} — aujourd'hui à ${state.checkIn.time}`;
+      const checkInText = `Dernier Petit Coucou : aujourd'hui à ${state.checkIn.time}`;
       const procheStatus = document.getElementById("checkInStatus");
-      procheStatus.className = `status-banner ${bannerClass}`;
-      procheStatus.textContent = `Dernier Petit Coucou : ${checkInText}`;
+      procheStatus.className = "status-banner status-good";
+      procheStatus.textContent = checkInText;
 
       const familyStatus = document.getElementById("familyCheckInStatus");
-      familyStatus.className = `status-banner ${bannerClass}`;
+      familyStatus.className = "status-banner status-good";
       familyStatus.textContent = checkInText;
 
-      // Daily note & Read status
       const meta = `Envoyé par ${state.note.author} • Aujourd'hui à ${state.note.time}`;
       document.getElementById("procheNoteMeta").textContent = meta;
       document.getElementById("procheNoteText").textContent = state.note.text;
@@ -622,7 +576,6 @@
         familyReadStatus.textContent = "Non lu pour le moment";
       }
 
-      // Members list
       const memberList = document.getElementById("memberList");
       memberList.innerHTML = "";
       state.members.forEach((member) => {
