@@ -305,7 +305,7 @@
             <div class="brand-sub">Proche suivi : <strong id="lovedOneName">Mamie Jeanne</strong></div>
           </div>
         </div>
-        <div class="plan-pill" id="planBadge">Formule Gratuite (1/1 membre)</div>
+        <div class="plan-pill hidden" id="planBadge">Formule Gratuite (1/1 membre)</div>
       </div>
 
       <div class="tabs">
@@ -515,6 +515,7 @@
       document.getElementById("lovedOneName").textContent = state.lovedOne;
 
       const planBadge = document.getElementById("planBadge");
+      planBadge.classList.toggle("hidden", state.view !== "family");
       planBadge.textContent = state.isPaid
         ? `Formule Famille • 6 €/mois (${state.members.length}/6 membres)`
         : `Formule Gratuite (${state.members.length}/1 membre)`;
