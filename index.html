@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Petit Coucou — Lien simple en famille</title>
+  <title>Petit Coucou — Le lien quotidien simple et rassurant en famille</title>
   <style>
     :root {
-      --bg: #f2f6fc;
-      --card: #ffffff;
+      --bg: #f3f7fd;
+      --surface: #ffffff;
       --primary: #1d6fd8;
       --primary-dark: #1556aa;
-      --primary-soft: #e6f0fd;
-      --text: #13253c;
-      --muted: #576c87;
-      --border: #d7e4f4;
-      --status-bg: #e7f6ee;
-      --status-text: #166534;
+      --primary-soft: #e8f1fc;
+      --text: #12263f;
+      --muted: #5b708b;
+      --border: #dce7f7;
+      --green-main: #166a38;
+      --green-dark: #11532c;
+      --green-bg: #ebf9f1;
+      --green-border: #63c58b;
     }
 
     * {
@@ -28,165 +30,232 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 20px 14px 48px;
+      line-height: 1.45;
+      padding: 16px 12px 48px;
     }
 
-    .container {
-      max-width: 660px;
+    .app-shell {
+      max-width: 480px;
       margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px 18px 26px;
+      box-shadow: 0 10px 30px rgba(20, 56, 107, 0.06);
     }
 
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 20px;
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .brand-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .brand-tagline {
+      font-size: 0.86rem;
+      color: var(--muted);
       margin-bottom: 16px;
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--primary-soft);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .logo-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(21, 86, 170, 0.1);
+    }
+
+    .greeting-block {
+      margin: 20px 2px 16px;
+    }
+
+    .date-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .greeting-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-btn {
+      width: 100%;
+      min-height: 175px;
+      border: none;
+      border-radius: 20px;
+      padding: 24px 18px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 0.12s ease, background 0.2s ease;
+      margin-bottom: 16px;
+    }
+
+    .hero-btn:active {
+      transform: scale(0.99);
+    }
+
+    .hero-btn.ready {
+      background: linear-gradient(180deg, #257be8 0%, #165ec0 100%);
+      box-shadow: 0 10px 22px rgba(22, 94, 192, 0.24);
+    }
+
+    .hero-btn.sent {
+      background: linear-gradient(180deg, #1b7841 0%, #12582f 100%);
+      box-shadow: 0 10px 22px rgba(18, 88, 47, 0.24);
+    }
+
+    .hero-main-text {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-sub-text {
+      font-size: 1rem;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .confirm-card {
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .confirm-card.sent {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-border);
+    }
+
+    .confirm-card.waiting {
+      background: var(--primary-soft);
+      border: 1px solid #c7dcf8;
+    }
+
+    .check-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--green-main);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .info-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
       background: var(--primary);
       color: #ffffff;
       display: grid;
       place-items: center;
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .confirm-title {
       font-size: 1.05rem;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
-
-    .brand-sub {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .plan-pill {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border: 1px solid #c3daf9;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .tab-btn {
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
+      font-weight: 800;
       color: var(--text);
-      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .confirm-desc {
+      font-size: 0.95rem;
+      color: #2c425c;
+      margin-bottom: 8px;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--muted);
+      text-decoration: underline;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
-
-    .card {
-      background: var(--card);
+    .family-note-card {
+      background: #f8fbff;
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    h2 {
-      font-size: 1.15rem;
-      color: var(--primary-dark);
-      margin-bottom: 6px;
-    }
-
-    .hint {
-      font-size: 0.92rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .big-coucou-btn {
-      width: 100%;
-      padding: 18px 20px;
-      border-radius: 14px;
-      border: none;
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 1.15rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
-
-    .big-coucou-btn:hover {
-      background: var(--primary-dark);
-    }
-
-    .status-banner {
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      background: var(--status-bg);
-      color: var(--status-text);
-    }
-
-    .note-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
       padding: 16px;
     }
 
-    .note-meta {
-      font-size: 0.85rem;
-      color: var(--muted);
+    .note-kicker {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
       margin-bottom: 6px;
     }
 
-    .note-text {
-      font-size: 1.02rem;
+    .note-body {
+      font-size: 1rem;
       color: var(--text);
-    }
-
-    .read-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 12px;
+      margin-bottom: 12px;
     }
 
     .btn-primary {
@@ -196,7 +265,7 @@
       border-radius: 12px;
       padding: 11px 16px;
       font-size: 0.95rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -210,8 +279,8 @@
       border: 1px solid #c3daf9;
       border-radius: 10px;
       padding: 8px 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -220,16 +289,17 @@
       color: #b91c1c;
       border: 1px solid #fecaca;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.84rem;
+      padding: 5px 9px;
+      font-size: 0.82rem;
       cursor: pointer;
     }
 
     .read-badge {
       display: inline-flex;
       align-items: center;
-      background: var(--status-bg);
-      color: var(--status-text);
+      background: var(--green-bg);
+      color: var(--green-main);
+      border: 1px solid var(--green-border);
       padding: 7px 12px;
       border-radius: 999px;
       font-weight: 700;
@@ -239,21 +309,41 @@
     .unread-badge {
       display: inline-flex;
       align-items: center;
-      background: #e8eff8;
+      background: #e9eff8;
       color: var(--muted);
       padding: 7px 12px;
       border-radius: 999px;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
-    textarea,
-    input[type="text"] {
+    .family-section {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .family-section h3 {
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .hint {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    input[type="text"],
+    textarea {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 0.96rem;
+      padding: 10px 12px;
+      font-size: 0.95rem;
       font-family: inherit;
       color: var(--text);
       background: #ffffff;
@@ -261,31 +351,32 @@
     }
 
     textarea {
-      min-height: 80px;
+      min-height: 76px;
       resize: vertical;
     }
 
     .member-list {
       list-style: none;
-      margin: 12px 0;
+      margin: 10px 0;
     }
 
     .member-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 12px;
+      background: #ffffff;
       margin-bottom: 8px;
-      background: var(--bg);
+      font-size: 0.92rem;
     }
 
-    .upgrade-box {
+    .plan-box {
       background: var(--primary-soft);
-      border: 1px solid #bdd7fa;
+      border: 1px solid #c3daf9;
       border-radius: 14px;
-      padding: 14px;
+      padding: 12px;
       margin-top: 12px;
     }
 
@@ -295,68 +386,57 @@
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="top-bar">
-        <div class="brand">
-          <div class="logo-badge">PC</div>
-          <div>
-            <div class="brand-title">Petit Coucou</div>
-            <div class="brand-sub">Proche suivi : <strong id="lovedOneName">Mamie Jeanne</strong></div>
-          </div>
-        </div>
-        <div class="plan-pill hidden" id="planBadge">Formule Gratuite (1/1 membre)</div>
+  <div class="app-shell">
+    <header class="header">
+      <div class="brand-line">
+        <span class="brand-dot"></span>
+        <span>Petit Coucou</span>
       </div>
+      <div class="brand-tagline">Le lien quotidien simple et rassurant en famille</div>
 
-      <div class="tabs">
-        <button type="button" class="tab-btn active" id="tabLovedOne" onclick="switchView('lovedOne')">
+      <div class="segmented-tabs">
+        <button type="button" class="seg-btn active" id="tabLovedOne" onclick="switchView('lovedOne')">
           Espace Proche
         </button>
-        <button type="button" class="tab-btn" id="tabFamily" onclick="switchView('family')">
+        <button type="button" class="seg-btn" id="tabFamily" onclick="switchView('family')">
           Espace Famille
         </button>
       </div>
     </header>
 
+    <!-- ESPACE PROCHE -->
     <section id="viewLovedOne">
-      <div class="card">
-        <h2>Faire un Petit Coucou</h2>
-        <p class="hint">Appuyez simplement sur le gros bouton pour prévenir votre famille.</p>
-
-        <button type="button" class="big-coucou-btn" id="sendCoucouBtn" onclick="sendCheckIn()">
-          Envoyer mon Petit Coucou
-        </button>
-
-        <div id="checkInStatus" class="status-banner">
-          Dernier Petit Coucou : aujourd'hui à 09h15
-        </div>
+      <div class="greeting-block">
+        <div class="date-label" id="todayDateLabel">Mercredi 2 Décembre</div>
+        <h1 class="greeting-title" id="greetingTitle">Bonjour Mamie Jeanne</h1>
       </div>
 
-      <div class="card">
-        <h2>Petit mot de la famille</h2>
-        <p class="hint">Message du jour envoyé par votre famille.</p>
+      <button type="button" class="hero-btn ready" id="heroCoucouBtn" onclick="sendCheckIn()">
+        <span class="hero-main-text" id="heroMainText">Envoyer mon<br>Petit Coucou</span>
+        <span class="hero-sub-text" id="heroSubText">Appuyez ici pour prévenir votre famille</span>
+      </button>
 
-        <div class="note-box">
-          <div class="note-meta" id="procheNoteMeta">Envoyé par Frédéric • Aujourd'hui à 16h23</div>
-          <div class="note-text" id="procheNoteText">
-            Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.
-          </div>
-          <div class="read-row" id="procheReadArea"></div>
+      <div id="confirmBox" class="confirm-card waiting"></div>
+
+      <div class="family-note-card">
+        <div class="note-kicker" id="procheNoteKicker">PETIT MOT DE FRÉDÉRIC</div>
+        <div class="note-body" id="procheNoteText">
+          Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.
         </div>
+        <div id="procheReadArea"></div>
       </div>
     </section>
 
+    <!-- ESPACE FAMILLE -->
     <section id="viewFamily" class="hidden">
-      <div class="card">
-        <h2>Dernier Petit Coucou de Mamie Jeanne</h2>
-        <p class="hint">Mise à jour en direct dès qu'un Petit Coucou est envoyé.</p>
-        <div id="familyCheckInStatus" class="status-banner">
-          Dernier Petit Coucou : aujourd'hui à 09h15
-        </div>
+      <div class="family-section">
+        <h3>Dernier Petit Coucou de Mamie Jeanne</h3>
+        <p class="hint">Mise à jour dès que le bouton est appuyé.</p>
+        <div id="familyStatusBox" class="confirm-card waiting" style="margin-bottom: 0;"></div>
       </div>
 
-      <div class="card">
-        <h2>Envoyer un petit mot du jour</h2>
+      <div class="family-section">
+        <h3>Envoyer un petit mot du jour</h3>
         <p class="hint">Mamie Jeanne pourra appuyer sur « J'ai lu ✓ » dès réception.</p>
         <form onsubmit="sendDailyNote(event)">
           <input type="text" id="authorInput" value="Frédéric" placeholder="Votre prénom" required />
@@ -364,19 +444,17 @@
           <button type="submit" class="btn-primary">Envoyer le petit mot</button>
         </form>
 
-        <div class="note-box" style="margin-top: 14px;">
-          <div class="note-meta" id="familyNoteMeta">Envoyé par Frédéric • Aujourd'hui à 16h23</div>
-          <div class="note-text" id="familyNoteText">
+        <div class="family-note-card" style="margin-top: 12px; background: #ffffff;">
+          <div class="note-kicker" id="familyNoteKicker">PETIT MOT DE FRÉDÉRIC</div>
+          <div class="note-body" id="familyNoteText">
             Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.
           </div>
-          <div class="read-row">
-            <span id="familyReadStatus" class="unread-badge">Non lu pour le moment</span>
-          </div>
+          <span id="familyReadStatus" class="unread-badge">Non lu pour le moment</span>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Membres de la famille</h2>
+      <div class="family-section">
+        <h3>Membres de la famille</h3>
         <p class="hint" id="memberLimitHint">
           Formule gratuite : 1 proche + 1 membre de la famille. Passez à la formule Famille (6 €/mois) pour inviter jusqu'à 6 membres.
         </p>
@@ -384,19 +462,11 @@
         <ul class="member-list" id="memberList"></ul>
 
         <form onsubmit="addFamilyMember(event)">
-          <input type="text" id="newMemberInput" placeholder="Prénom du membre de la famille (ex. Claire)" required />
+          <input type="text" id="newMemberInput" placeholder="Prénom du membre (ex. Claire)" required />
           <button type="submit" class="btn-secondary">Ajouter un membre</button>
         </form>
 
-        <div class="upgrade-box" id="upgradeBox">
-          <strong>Formule Famille — 6 €/mois</strong>
-          <p class="hint" style="margin: 6px 0 10px;">
-            Rattachez de 2 à 6 membres de la famille autour du proche suivi.
-          </p>
-          <button type="button" class="btn-primary" onclick="togglePaidPlan()">
-            Activer la formule Famille (6 €/mois)
-          </button>
-        </div>
+        <div class="plan-box" id="upgradeBox"></div>
       </div>
     </section>
   </div>
@@ -406,7 +476,9 @@
       view: "lovedOne",
       isPaid: false,
       lovedOne: "Mamie Jeanne",
+      primaryMember: "Frédéric",
       checkIn: {
+        sent: false,
         time: "09h15"
       },
       note: {
@@ -419,6 +491,15 @@
         { id: 1, name: "Frédéric", primary: true }
       ]
     };
+
+    function formatFrenchDate() {
+      const now = new Date();
+      const weekday = now.toLocaleDateString("fr-FR", { weekday: "long" });
+      const day = now.getDate();
+      const month = now.toLocaleDateString("fr-FR", { month: "long" });
+      const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+      return `${cap(weekday)} ${day} ${cap(month)}`;
+    }
 
     function formatNow() {
       const now = new Date();
@@ -436,13 +517,14 @@
 
     function sendCheckIn() {
       state.checkIn = {
+        sent: true,
         time: formatNow()
       };
-      const btn = document.getElementById("sendCoucouBtn");
-      btn.textContent = "Petit Coucou envoyé ✓";
-      setTimeout(() => {
-        btn.textContent = "Envoyer mon Petit Coucou";
-      }, 1500);
+      render();
+    }
+
+    function resetCheckIn() {
+      state.checkIn.sent = false;
       render();
     }
 
@@ -512,22 +594,66 @@
     }
 
     function render() {
-      document.getElementById("lovedOneName").textContent = state.lovedOne;
+      document.getElementById("todayDateLabel").textContent = formatFrenchDate();
+      document.getElementById("greetingTitle").textContent = `Bonjour ${state.lovedOne}`;
 
-      const planBadge = document.getElementById("planBadge");
-      planBadge.classList.toggle("hidden", state.view !== "family");
-      planBadge.textContent = state.isPaid
-        ? `Formule Famille • 6 €/mois (${state.members.length}/6 membres)`
-        : `Formule Gratuite (${state.members.length}/1 membre)`;
+      const heroBtn = document.getElementById("heroCoucouBtn");
+      const heroMain = document.getElementById("heroMainText");
+      const heroSub = document.getElementById("heroSubText");
+      const confirmBox = document.getElementById("confirmBox");
+      const familyStatusBox = document.getElementById("familyStatusBox");
 
-      const checkInText = `Dernier Petit Coucou : aujourd'hui à ${state.checkIn.time}`;
-      document.getElementById("checkInStatus").textContent = checkInText;
-      document.getElementById("familyCheckInStatus").textContent = checkInText;
+      if (state.checkIn.sent) {
+        heroBtn.className = "hero-btn sent";
+        heroMain.innerHTML = "PETIT COUCOU<br>ENVOYÉ ✓";
+        heroSub.textContent = `Merci ${state.lovedOne} !`;
 
-      const meta = `Envoyé par ${state.note.author} • Aujourd'hui à ${state.note.time}`;
-      document.getElementById("procheNoteMeta").textContent = meta;
+        confirmBox.className = "confirm-card sent";
+        confirmBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou envoyé à ${state.checkIn.time} !</div>
+            <div class="confirm-desc">${state.primaryMember} est prévenu.</div>
+            <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
+          </div>
+        `;
+
+        familyStatusBox.className = "confirm-card sent";
+        familyStatusBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou reçu à ${state.checkIn.time}</div>
+            <div class="confirm-desc">${state.lovedOne} a envoyé son Petit Coucou du jour.</div>
+          </div>
+        `;
+      } else {
+        heroBtn.className = "hero-btn ready";
+        heroMain.innerHTML = "ENVOYER MON<br>PETIT COUCOU";
+        heroSub.textContent = "Appuyez ici pour prévenir votre famille";
+
+        confirmBox.className = "confirm-card waiting";
+        confirmBox.innerHTML = `
+          <div class="info-circle">•</div>
+          <div>
+            <div class="confirm-title">En attente du Petit Coucou du jour</div>
+            <div class="confirm-desc">Dernier envoi : aujourd'hui à ${state.checkIn.time}</div>
+          </div>
+        `;
+
+        familyStatusBox.className = "confirm-card waiting";
+        familyStatusBox.innerHTML = `
+          <div class="info-circle">•</div>
+          <div>
+            <div class="confirm-title">Pas encore d'envoi aujourd'hui</div>
+            <div class="confirm-desc">Dernier Petit Coucou : aujourd'hui à ${state.checkIn.time}</div>
+          </div>
+        `;
+      }
+
+      const kicker = `PETIT MOT DE ${state.note.author.toUpperCase()}`;
+      document.getElementById("procheNoteKicker").textContent = kicker;
       document.getElementById("procheNoteText").textContent = state.note.text;
-      document.getElementById("familyNoteMeta").textContent = meta;
+      document.getElementById("familyNoteKicker").textContent = kicker;
       document.getElementById("familyNoteText").textContent = state.note.text;
 
       const procheReadArea = document.getElementById("procheReadArea");
@@ -536,7 +662,7 @@
       if (state.note.readAt) {
         procheReadArea.innerHTML = `
           <span class="read-badge">J'ai lu ✓ (${state.note.readAt})</span>
-          <button type="button" class="btn-secondary" onclick="resetNoteRead()">Réinitialiser</button>
+          <button type="button" class="reset-link" style="margin-left: 10px;" onclick="resetNoteRead()">Réinitialiser</button>
         `;
         familyReadStatus.className = "read-badge";
         familyReadStatus.textContent = `Lu par ${state.lovedOne} à ${state.note.readAt} ✓`;
@@ -561,19 +687,19 @@
       });
 
       document.getElementById("memberLimitHint").textContent = state.isPaid
-        ? `Formule Famille active (6 €/mois) : jusqu'à 6 membres de la famille (${state.members.length}/6).`
-        : "Formule gratuite : 1 proche + 1 membre de la famille. Passez à la formule Famille (6 €/mois) pour inviter jusqu'à 6 membres.";
+        ? `Formule Famille active (6 €/mois) : ${state.members.length}/6 membres.`
+        : `Formule gratuite : ${state.members.length}/1 membre de la famille. Passez à la formule Famille (6 €/mois) pour inviter jusqu'à 6 membres.`;
 
       const upgradeBox = document.getElementById("upgradeBox");
       upgradeBox.innerHTML = state.isPaid
         ? `
           <strong>Formule Famille active — 6 €/mois</strong>
-          <p class="hint" style="margin: 6px 0 10px;">Vous pouvez rattacher jusqu'à 6 membres de la famille.</p>
+          <p class="hint" style="margin: 4px 0 10px;">Vous pouvez rattacher jusqu'à 6 membres de la famille.</p>
           <button type="button" class="btn-secondary" onclick="togglePaidPlan()">Revenir à la formule Gratuite</button>
         `
         : `
           <strong>Formule Famille — 6 €/mois</strong>
-          <p class="hint" style="margin: 6px 0 10px;">Rattachez de 2 à 6 membres de la famille autour du proche suivi.</p>
+          <p class="hint" style="margin: 4px 0 10px;">Rattachez de 2 à 6 membres de la famille autour du proche suivi.</p>
           <button type="button" class="btn-primary" onclick="togglePaidPlan()">Activer la formule Famille (6 €/mois)</button>
         `;
     }
