@@ -6,20 +6,20 @@
   <title>Petit Coucou — Lien simple en famille</title>
   <style>
     :root {
-      --bg: #f3f7fc;
+      --bg: #f2f6fc;
       --card: #ffffff;
       --primary: #1d6fd8;
       --primary-dark: #1556aa;
       --primary-soft: #e6f0fd;
-      --text: #14263d;
-      --muted: #5a6f8a;
-      --border: #d8e5f5;
+      --text: #13253c;
+      --muted: #576c87;
+      --border: #d7e4f4;
       --success-bg: #e7f6ee;
       --success-text: #166534;
       --warn-bg: #fff6e5;
       --warn-text: #92400e;
-      --alert-bg: #eef4ff;
-      --alert-text: #1d4ed8;
+      --alert-bg: #e8f1fe;
+      --alert-text: #1556aa;
     }
 
     * {
@@ -37,7 +37,7 @@
     }
 
     .container {
-      max-width: 680px;
+      max-width: 660px;
       margin: 0 auto;
     }
 
@@ -47,7 +47,6 @@
       border-radius: 18px;
       padding: 18px 20px;
       margin-bottom: 16px;
-      box-shadow: 0 6px 20px rgba(29, 111, 216, 0.06);
     }
 
     .top-bar {
@@ -62,15 +61,15 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .logo-badge {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #2b82f6, #1556aa);
-      color: #fff;
+      background: var(--primary);
+      color: #ffffff;
       display: grid;
       place-items: center;
       font-weight: 700;
@@ -84,7 +83,7 @@
     }
 
     .brand-sub {
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       color: var(--muted);
     }
 
@@ -113,7 +112,6 @@
       font-size: 0.98rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .tab-btn.active {
@@ -128,7 +126,6 @@
       border-radius: 18px;
       padding: 20px;
       margin-bottom: 16px;
-      box-shadow: 0 6px 20px rgba(29, 111, 216, 0.05);
     }
 
     h2 {
@@ -143,27 +140,51 @@
       margin-bottom: 14px;
     }
 
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .mood-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mood-btn {
+      padding: 13px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mood-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
     .big-coucou-btn {
       width: 100%;
-      padding: 18px 20px;
-      border-radius: 16px;
+      padding: 17px 20px;
+      border-radius: 14px;
       border: none;
-      background: linear-gradient(135deg, #257be8, #1556aa);
+      background: var(--primary);
       color: #ffffff;
-      font-size: 1.18rem;
+      font-size: 1.12rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(21, 86, 170, 0.22);
-      transition: transform 0.1s ease, background 0.15s ease;
       margin-bottom: 12px;
     }
 
     .big-coucou-btn:hover {
-      background: linear-gradient(135deg, #1d6fd8, #10458a);
-    }
-
-    .big-coucou-btn:active {
-      transform: scale(0.99);
+      background: var(--primary-dark);
     }
 
     .status-banner {
@@ -171,7 +192,6 @@
       border-radius: 12px;
       font-size: 0.95rem;
       font-weight: 600;
-      margin-top: 4px;
     }
 
     .status-good {
@@ -179,12 +199,21 @@
       color: var(--success-text);
     }
 
+    .status-tired {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .status-call {
+      background: var(--alert-bg);
+      color: var(--alert-text);
+    }
+
     .note-box {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      margin-bottom: 12px;
     }
 
     .note-meta {
@@ -194,9 +223,8 @@
     }
 
     .note-text {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       color: var(--text);
-      font-weight: 500;
     }
 
     .read-row {
@@ -213,8 +241,8 @@
       color: #ffffff;
       border: none;
       border-radius: 12px;
-      padding: 12px 18px;
-      font-size: 0.98rem;
+      padding: 11px 16px;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -247,20 +275,18 @@
     .read-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
       background: var(--success-bg);
       color: var(--success-text);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
     }
 
     .unread-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: #e9eff7;
+      background: #e8eff8;
       color: var(--muted);
       padding: 7px 12px;
       border-radius: 999px;
@@ -274,7 +300,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px 13px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-family: inherit;
       color: var(--text);
       background: #ffffff;
@@ -282,7 +308,7 @@
     }
 
     textarea {
-      min-height: 82px;
+      min-height: 80px;
       resize: vertical;
     }
 
@@ -339,18 +365,29 @@
       </div>
     </header>
 
-    <!-- ESPACE PROCHE -->
     <section id="viewLovedOne">
       <div class="card">
         <h2>Faire un Petit Coucou</h2>
-        <p class="hint">Appuyez simplement sur le gros bouton pour prévenir votre famille.</p>
+        <p class="hint">Choisissez votre humeur puis appuyez sur le gros bouton.</p>
+
+        <div class="mood-grid">
+          <button type="button" class="mood-btn" id="mood-good" onclick="selectMood('good')">
+            Tout va bien
+          </button>
+          <button type="button" class="mood-btn" id="mood-tired" onclick="selectMood('tired')">
+            Un peu fatiguée
+          </button>
+          <button type="button" class="mood-btn" id="mood-call" onclick="selectMood('call_needed')">
+            Besoin d'un appel
+          </button>
+        </div>
 
         <button type="button" class="big-coucou-btn" id="sendCoucouBtn" onclick="sendCheckIn()">
           Envoyer mon Petit Coucou
         </button>
 
         <div id="checkInStatus" class="status-banner status-good">
-          Dernier Petit Coucou : aujourd'hui à 09h15
+          Dernier Petit Coucou : Tout va bien — aujourd'hui à 09h15
         </div>
       </div>
 
@@ -363,19 +400,17 @@
           <div class="note-text" id="procheNoteText">
             Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.
           </div>
-
           <div class="read-row" id="procheReadArea"></div>
         </div>
       </div>
     </section>
 
-    <!-- ESPACE FAMILLE -->
     <section id="viewFamily" class="hidden">
       <div class="card">
         <h2>Dernier Petit Coucou de Mamie Jeanne</h2>
         <p class="hint">Mise à jour en direct dès qu'un Petit Coucou est envoyé.</p>
         <div id="familyCheckInStatus" class="status-banner status-good">
-          Dernier Petit Coucou : aujourd'hui à 09h15
+          Tout va bien — aujourd'hui à 09h15
         </div>
       </div>
 
@@ -430,7 +465,10 @@
       view: "lovedOne",
       isPaid: false,
       lovedOne: "Mamie Jeanne",
+      selectedMood: "good",
       checkIn: {
+        mood: "good",
+        label: "Tout va bien",
         time: "09h15"
       },
       note: {
@@ -458,8 +496,21 @@
       render();
     }
 
+    function selectMood(mood) {
+      state.selectedMood = mood;
+      render();
+    }
+
     function sendCheckIn() {
+      const labels = {
+        good: "Tout va bien",
+        tired: "Un peu fatiguée",
+        call_needed: "Besoin d'un appel"
+      };
+      const mood = state.selectedMood;
       state.checkIn = {
+        mood,
+        label: labels[mood],
         time: formatNow()
       };
       const btn = document.getElementById("sendCoucouBtn");
@@ -543,13 +594,25 @@
         ? `Formule Famille • 6 €/mois (${state.members.length}/6 membres)`
         : `Formule Gratuite (${state.members.length}/1 membre)`;
 
-      const checkInText = `Dernier Petit Coucou : aujourd'hui à ${state.checkIn.time}`;
+      ["good", "tired", "call_needed"].forEach((m) => {
+        const idMap = { good: "mood-good", tired: "mood-tired", call_needed: "mood-call" };
+        document.getElementById(idMap[m]).classList.toggle("selected", state.selectedMood === m);
+      });
+
+      const bannerClass =
+        state.checkIn.mood === "good"
+          ? "status-good"
+          : state.checkIn.mood === "tired"
+          ? "status-tired"
+          : "status-call";
+
+      const checkInText = `${state.checkIn.label} — aujourd'hui à ${state.checkIn.time}`;
       const procheStatus = document.getElementById("checkInStatus");
-      procheStatus.className = "status-banner status-good";
-      procheStatus.textContent = checkInText;
+      procheStatus.className = `status-banner ${bannerClass}`;
+      procheStatus.textContent = `Dernier Petit Coucou : ${checkInText}`;
 
       const familyStatus = document.getElementById("familyCheckInStatus");
-      familyStatus.className = "status-banner status-good";
+      familyStatus.className = `status-banner ${bannerClass}`;
       familyStatus.textContent = checkInText;
 
       const meta = `Envoyé par ${state.note.author} • Aujourd'hui à ${state.note.time}`;
