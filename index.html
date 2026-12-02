@@ -137,8 +137,12 @@
       margin-bottom: 16px;
     }
 
-    .hero-btn:active {
+    .hero-btn:not(:disabled):active {
       transform: scale(0.99);
+    }
+
+    .hero-btn:disabled {
+      cursor: default;
     }
 
     .hero-btn.ready {
@@ -220,6 +224,7 @@
     .confirm-desc {
       font-size: 0.92rem;
       color: #2c425c;
+      margin-bottom: 4px;
     }
 
     .reset-link {
@@ -500,7 +505,7 @@
     <section id="viewFamily" class="hidden">
       <div class="family-section">
         <h3>Dernier Petit Coucou de Mamie Jeanne</h3>
-        <p class="hint">Mise à jour dès que le bouton est appuyé.</p>
+        <p class="hint">Jusqu'à 3 Petits Coucous par jour.</p>
         <div id="familyStatusBox" class="confirm-card waiting" style="margin-bottom: 0;"></div>
       </div>
 
@@ -571,7 +576,8 @@
       isPaid: false,
       lovedOne: "Mamie Jeanne",
       checkIn: {
-        sent: false,
+        count: 0,
+        maxPerDay: 3,
         time: "09h15"
       },
       note: {
@@ -605,7 +611,7 @@
       rgpd: {
         title: "Politique de confidentialité (RGPD)",
         body: `
-          <p><strong>Données collectées :</strong> Prénoms des participants, horodatage des Petits Coucous, petits mots du jour et confirmations de lecture.</p>
+          <p><strong>Données collectées :</strong> Prénoms des participants, horodatage des Petits Coucous (jusqu'à 3 par jour), petits mots du jour et confirmations de lecture.</p>
           <p><strong>Finalité :</strong> Exclusivement le fonctionnement du lien familial entre le proche suivi et les membres autorisés de son cercle.</p>
           <p><strong>Vos droits :</strong> Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de l'ensemble des données de votre espace familial.</p>
         `
@@ -648,15 +654,14 @@
     }
 
     function sendCheckIn() {
-      state.checkIn = {
-        sent: true,
-        time: formatNow()
-      };
+      if (state.checkIn.count >= state.checkIn.maxPerDay) return;
+      state.checkIn.count += 1;
+      state.checkIn.time = formatNow();
       render();
     }
 
     function resetCheckIn() {
-      state.checkIn.sent = false;
+      state.checkIn.count = 0;
       render();
     }
 
@@ -748,30 +753,12 @@
       const confirmBox = document.getElementById("confirmBox");
       const familyStatusBox = document.getElementById("familyStatusBox");
 
-      if (state.checkIn.sent) {
-        heroBtn.className = "hero-btn sent";
-        heroMain.innerHTML = "PETIT COUCOU<br>ENVOYÉ ✓";
-        heroSub.textContent = `Merci ${state.lovedOne} !`;
+      const count = state.checkIn.count;
+      const max = state.checkIn.maxPerDay;
 
-        confirmBox.className = "confirm-card sent";
-        confirmBox.innerHTML = `
-          <div class="check-circle">✓</div>
-          <div>
-            <div class="confirm-title">Petit Coucou envoyé à ${state.checkIn.time} !</div>
-            <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
-          </div>
-        `;
-
-        familyStatusBox.className = "confirm-card sent";
-        familyStatusBox.innerHTML = `
-          <div class="check-circle">✓</div>
-          <div>
-            <div class="confirm-title">Petit Coucou reçu à ${state.checkIn.time}</div>
-            <div class="confirm-desc">${state.lovedOne} a envoyé son Petit Coucou du jour.</div>
-          </div>
-        `;
-      } else {
+      if (count === 0) {
         heroBtn.className = "hero-btn ready";
+        heroBtn.disabled = false;
         heroMain.innerHTML = "ENVOYER MON<br>PETIT COUCOU";
         heroSub.textContent = "Appuyez ici pour prévenir votre famille";
 
@@ -788,8 +775,56 @@
         familyStatusBox.innerHTML = `
           <div class="info-circle">•</div>
           <div>
-            <div class="confirm-title">Pas encore d'envoi aujourd'hui</div>
+            <div class="confirm-title">Pas encore d'envoi aujourd'hui (0/${max})</div>
             <div class="confirm-desc">Dernier Petit Coucou : aujourd'hui à ${state.checkIn.time}</div>
+          </div>
+        `;
+      } else if (count < max) {
+        heroBtn.className = "hero-btn sent";
+        heroBtn.disabled = false;
+        heroMain.innerHTML = "PETIT COUCOU<br>ENVOYÉ ✓";
+        heroSub.textContent = `Merci ${state.lovedOne} ! (${count}/${max} aujourd'hui)`;
+
+        confirmBox.className = "confirm-card sent";
+        confirmBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou envoyé à ${state.checkIn.time} !</div>
+            <div class="confirm-desc">${count} sur ${max} aujourd'hui</div>
+            <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
+          </div>
+        `;
+
+        familyStatusBox.className = "confirm-card sent";
+        familyStatusBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou reçu à ${state.checkIn.time} (${count}/${max})</div>
+            <div class="confirm-desc">${state.lovedOne} a envoyé son Petit Coucou du jour.</div>
+          </div>
+        `;
+      } else {
+        heroBtn.className = "hero-btn sent";
+        heroBtn.disabled = true;
+        heroMain.innerHTML = "PETIT COUCOU<br>ENVOYÉ ✓";
+        heroSub.textContent = `Maximum atteint pour aujourd'hui (${max}/${max})`;
+
+        confirmBox.className = "confirm-card sent";
+        confirmBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou envoyé à ${state.checkIn.time} !</div>
+            <div class="confirm-desc">${max} sur ${max} aujourd'hui — limite atteinte jusqu'à demain</div>
+            <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
+          </div>
+        `;
+
+        familyStatusBox.className = "confirm-card sent";
+        familyStatusBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou reçu à ${state.checkIn.time} (${max}/${max})</div>
+            <div class="confirm-desc">${state.lovedOne} a envoyé ses ${max} Petits Coucous du jour.</div>
           </div>
         `;
       }
