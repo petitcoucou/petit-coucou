@@ -151,6 +151,11 @@
       box-shadow: 0 10px 22px rgba(22, 94, 192, 0.24);
     }
 
+    .hero-btn.waiting-cooldown {
+      background: linear-gradient(180deg, #4b6b94 0%, #375173 100%);
+      box-shadow: 0 8px 18px rgba(55, 81, 115, 0.18);
+    }
+
     .hero-btn.sent {
       background: linear-gradient(180deg, #1b7841 0%, #12582f 100%);
       box-shadow: 0 10px 22px rgba(18, 88, 47, 0.24);
@@ -576,7 +581,7 @@
     <section id="viewFamily" class="hidden">
       <div class="family-section">
         <h3>Dernier Petit Coucou de Mamie Jeanne</h3>
-        <p class="hint">Jusqu'à 3 Petits Coucous par jour.</p>
+        <p class="hint">Jusqu'à 2 Petits Coucous par jour, espacés de 8 heures.</p>
         <div id="familyStatusBox" class="confirm-card waiting" style="margin-bottom: 0;"></div>
 
         <div class="history-block">
@@ -588,12 +593,12 @@
         </div>
       </div>
 
-      <!-- Conteneur dynamique : abonnement avant les messages en gratuit, sous les messages une fois abonné -->
+      <!-- Conteneur dynamique : abonnement avant les messages en offre gratuite, sous les messages une fois abonné -->
       <div id="familyDynamicContainer">
         <div class="family-section" id="subscriptionSection">
           <h3>Membres de la famille</h3>
           <p class="hint" id="memberLimitHint">
-            Formule gratuite : 1 membre de la famille. Passez à la formule payante (de 2 membres à 6 membres maximum) à 6 €/mois.
+            Offre gratuite : 1 mois offert, puis formule payante dès le 1er membre (jusqu'à 4 membres maximum par abonnement). Au-delà de 4 membres, il faudra reprendre un abonnement.
           </p>
 
           <ul class="member-list" id="memberList"></ul>
@@ -654,6 +659,8 @@
     const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_2PhvE0VKxIWxN1uLRqwaQQ_-Q8zuXjE";
     const HOUSEHOLD_ID = "mamie-jeanne";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    const EIGHT_HOURS_MS = 8 * 60 * 60 * 1000;
+    const MAX_MEMBERS_PER_PLAN = 4;
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
@@ -661,7 +668,7 @@
       view: "lovedOne",
       isPaid: false,
       lovedOne: "Mamie Jeanne",
-      maxPerDay: 3,
+      maxPerDay: 2,
       checkIns: [],
       note: {
         author: "Frédéric",
@@ -686,14 +693,14 @@
         title: "Conditions Générales d'Utilisation et de Vente",
         body: `
           <p><strong>Nature du service :</strong> Petit Coucou est un service de lien familial et ne remplace en aucun cas un dispositif médical, une surveillance humaine ou un service de secours d'urgence (15 / 18 / 112).</p>
-          <p><strong>Formules :</strong> La formule Gratuite inclut 1 proche suivi et 1 membre de la famille. La formule Famille payante (6 €/mois TTC, sans engagement) permet de rattacher de 2 membres à 6 membres maximum.</p>
+          <p><strong>Offre gratuite &amp; abonnement :</strong> L'offre gratuite est valable 1 mois. Ensuite, l'abonnement payant (6 €/mois TTC, sans engagement) s'applique dès le 1er membre jusqu'à 4 membres maximum. Au-delà de 4 membres, il faudra reprendre un abonnement.</p>
           <p><strong>Résiliation :</strong> L'abonnement mensuel est résiliable à tout moment depuis l'Espace Famille avant l'échéance suivante.</p>
         `
       },
       rgpd: {
         title: "Politique de confidentialité (RGPD)",
         body: `
-          <p><strong>Données collectées :</strong> Prénoms des participants, horodatage des Petits Coucous (jusqu'à 3 par jour, conservés sur 7 jours glissants), petit mot du jour et confirmation de lecture.</p>
+          <p><strong>Données collectées :</strong> Prénoms des participants, horodatage des Petits Coucous (jusqu'à 2 par jour espacés de 8 heures, conservés sur 7 jours glissants), petit mot du jour et confirmation de lecture.</p>
           <p><strong>Finalité :</strong> Exclusivement le fonctionnement du lien familial entre le proche suivi et les membres autorisés de son cercle.</p>
           <p><strong>Vos droits :</strong> Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de l'ensemble des données de votre espace familial.</p>
         `
@@ -772,6 +779,30 @@
       return getRecentCheckIns().filter((c) => isToday(c.createdAt));
     }
 
+    function getCooldownInfo() {
+      const allSorted = [...state.checkIns].sort((a, b) => b.createdAt - a.createdAt);
+      const last = allSorted[0];
+      if (!last) {
+        return { inCooldown: false, remainingMs: 0, nextAvailableAt: null };
+      }
+      const nextAvailableAt = last.createdAt + EIGHT_HOURS_MS;
+      const remainingMs = nextAvailableAt - Date.now();
+      return {
+        inCooldown: remainingMs > 0,
+        remainingMs: Math.max(0, remainingMs),
+        nextAvailableAt
+      };
+    }
+
+    function formatRemainingHoursMinutes(ms) {
+      const totalMinutes = Math.ceil(ms / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      if (hours <= 0) return `${minutes} min`;
+      if (minutes === 0) return `${hours} h`;
+      return `${hours} h ${minutes < 10 ? "0" : ""}${minutes}`;
+    }
+
     async function loadFromSupabase() {
       const cutoffIso = new Date(Date.now() - SEVEN_DAYS_MS).toISOString();
 
@@ -784,7 +815,7 @@
       if (houseData) {
         state.lovedOne = houseData.loved_one_name || "Mamie Jeanne";
         state.isPaid = Boolean(houseData.is_paid);
-        state.maxPerDay = houseData.max_per_day || 3;
+        state.maxPerDay = 2;
         state.note = {
           author: houseData.daily_note_author || "Frédéric",
           text: houseData.daily_note_text || "Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.",
@@ -828,7 +859,7 @@
         id: HOUSEHOLD_ID,
         loved_one_name: state.lovedOne,
         is_paid: state.isPaid,
-        max_per_day: state.maxPerDay,
+        max_per_day: 2,
         daily_note_author: state.note.author,
         daily_note_text: state.note.text,
         daily_note_read_at: state.note.readAt,
@@ -846,7 +877,10 @@
     }
 
     async function sendCheckIn() {
-      if (getTodayCheckIns().length >= state.maxPerDay) return;
+      const todayCount = getTodayCheckIns().length;
+      const cooldown = getCooldownInfo();
+      if (todayCount >= state.maxPerDay || cooldown.inCooldown) return;
+
       const nowMs = Date.now();
       const tempItem = { id: nowMs, createdAt: nowMs };
       state.checkIns.unshift(tempItem);
@@ -903,23 +937,20 @@
       await saveHouseholdState();
     }
 
-    function getMaxMembers() {
-      return state.isPaid ? 6 : 1;
-    }
-
     async function addFamilyMember(event) {
       event.preventDefault();
       const input = document.getElementById("newMemberInput");
       const name = input.value.trim();
       if (!name) return;
 
-      if (state.members.length >= getMaxMembers()) {
-        if (!state.isPaid) {
-          alert("La formule gratuite est limitée à 1 membre de la famille. Activez la formule Famille (de 2 membres à 6 membres maximum) à 6 €/mois.");
-        } else {
-          alert("Vous avez atteint la limite de 6 membres maximum.");
-        }
+      if (state.members.length >= MAX_MEMBERS_PER_PLAN) {
+        alert("Vous avez atteint la limite de 4 membres sur cet abonnement. Au-delà de 4 membres, il faudra reprendre un abonnement.");
         return;
+      }
+
+      if (!state.isPaid) {
+        state.isPaid = true;
+        await saveHouseholdState();
       }
 
       const tempMember = { id: Date.now(), name, primary: false };
@@ -978,58 +1009,11 @@
       const todayCheckIns = getTodayCheckIns();
       const count = todayCheckIns.length;
       const max = state.maxPerDay;
+      const cooldown = getCooldownInfo();
       const latestCheckIn = recentCheckIns[0];
       const latestLabel = latestCheckIn ? formatEventDate(latestCheckIn.createdAt) : "aucun ces 7 derniers jours";
 
-      if (count === 0) {
-        heroBtn.className = "hero-btn ready";
-        heroBtn.disabled = false;
-        heroMain.innerHTML = "ENVOYER MON<br>PETIT COUCOU";
-        heroSub.textContent = "Appuyez ici pour prévenir votre famille";
-
-        confirmBox.className = "confirm-card waiting";
-        confirmBox.innerHTML = `
-          <div class="info-circle">•</div>
-          <div>
-            <div class="confirm-title">En attente du Petit Coucou du jour</div>
-            <div class="confirm-desc">Dernier envoi : ${escapeHtml(latestLabel)}</div>
-          </div>
-        `;
-
-        familyStatusBox.className = "confirm-card waiting";
-        familyStatusBox.innerHTML = `
-          <div class="info-circle">•</div>
-          <div>
-            <div class="confirm-title">Pas encore d'envoi aujourd'hui (0/${max})</div>
-            <div class="confirm-desc">Dernier Petit Coucou : ${escapeHtml(latestLabel)}</div>
-          </div>
-        `;
-      } else if (count < max) {
-        const todayTime = formatTime(todayCheckIns[0].createdAt);
-        heroBtn.className = "hero-btn sent";
-        heroBtn.disabled = false;
-        heroMain.innerHTML = "PETIT COUCOU<br>ENVOYÉ ✓";
-        heroSub.textContent = `Merci ${state.lovedOne} ! (${count}/${max} aujourd'hui)`;
-
-        confirmBox.className = "confirm-card sent";
-        confirmBox.innerHTML = `
-          <div class="check-circle">✓</div>
-          <div>
-            <div class="confirm-title">Petit Coucou envoyé à ${todayTime} !</div>
-            <div class="confirm-desc">${count} sur ${max} aujourd'hui</div>
-            <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
-          </div>
-        `;
-
-        familyStatusBox.className = "confirm-card sent";
-        familyStatusBox.innerHTML = `
-          <div class="check-circle">✓</div>
-          <div>
-            <div class="confirm-title">Petit Coucou reçu à ${todayTime} (${count}/${max})</div>
-            <div class="confirm-desc">${state.lovedOne} a envoyé son Petit Coucou du jour.</div>
-          </div>
-        `;
-      } else {
+      if (count >= max) {
         const todayTime = formatTime(todayCheckIns[0].createdAt);
         heroBtn.className = "hero-btn sent";
         heroBtn.disabled = true;
@@ -1052,6 +1036,82 @@
           <div>
             <div class="confirm-title">Petit Coucou reçu à ${todayTime} (${max}/${max})</div>
             <div class="confirm-desc">${state.lovedOne} a envoyé ses ${max} Petits Coucous du jour.</div>
+          </div>
+        `;
+      } else if (cooldown.inCooldown) {
+        const lastTime = formatTime(recentCheckIns[0].createdAt);
+        const nextTime = formatTime(cooldown.nextAvailableAt);
+        const remainingLabel = formatRemainingHoursMinutes(cooldown.remainingMs);
+
+        heroBtn.className = "hero-btn waiting-cooldown";
+        heroBtn.disabled = true;
+        heroMain.innerHTML = "PETIT COUCOU<br>ENVOYÉ ✓";
+        heroSub.textContent = `Prochain envoi possible à ${nextTime} (dans ${remainingLabel})`;
+
+        confirmBox.className = "confirm-card sent";
+        confirmBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou envoyé à ${lastTime} (${count}/${max})</div>
+            <div class="confirm-desc">Délai de 8 h entre 2 envois : prochain disponible à ${nextTime} (dans ${remainingLabel}).</div>
+            <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
+          </div>
+        `;
+
+        familyStatusBox.className = "confirm-card sent";
+        familyStatusBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou reçu à ${lastTime} (${count}/${max})</div>
+            <div class="confirm-desc">Prochain envoi possible à ${nextTime} (délai de 8 h).</div>
+          </div>
+        `;
+      } else if (count === 0) {
+        heroBtn.className = "hero-btn ready";
+        heroBtn.disabled = false;
+        heroMain.innerHTML = "ENVOYER MON<br>PETIT COUCOU";
+        heroSub.textContent = "Appuyez ici pour prévenir votre famille";
+
+        confirmBox.className = "confirm-card waiting";
+        confirmBox.innerHTML = `
+          <div class="info-circle">•</div>
+          <div>
+            <div class="confirm-title">En attente du Petit Coucou du jour</div>
+            <div class="confirm-desc">Dernier envoi : ${escapeHtml(latestLabel)}</div>
+          </div>
+        `;
+
+        familyStatusBox.className = "confirm-card waiting";
+        familyStatusBox.innerHTML = `
+          <div class="info-circle">•</div>
+          <div>
+            <div class="confirm-title">Pas encore d'envoi aujourd'hui (0/${max})</div>
+            <div class="confirm-desc">Dernier Petit Coucou : ${escapeHtml(latestLabel)}</div>
+          </div>
+        `;
+      } else {
+        const todayTime = formatTime(todayCheckIns[0].createdAt);
+        heroBtn.className = "hero-btn ready";
+        heroBtn.disabled = false;
+        heroMain.innerHTML = "ENVOYER MON<br>PETIT COUCOU";
+        heroSub.textContent = `2e Petit Coucou disponible (${count}/${max} aujourd'hui)`;
+
+        confirmBox.className = "confirm-card sent";
+        confirmBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">1er Petit Coucou envoyé à ${todayTime} (${count}/${max})</div>
+            <div class="confirm-desc">Vous pouvez envoyer votre 2e Petit Coucou de la journée.</div>
+            <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
+          </div>
+        `;
+
+        familyStatusBox.className = "confirm-card sent";
+        familyStatusBox.innerHTML = `
+          <div class="check-circle">✓</div>
+          <div>
+            <div class="confirm-title">Petit Coucou reçu à ${todayTime} (${count}/${max})</div>
+            <div class="confirm-desc">${state.lovedOne} a envoyé son 1er Petit Coucou du jour.</div>
           </div>
         `;
       }
@@ -1114,26 +1174,39 @@
         memberList.appendChild(li);
       });
 
-      document.getElementById("memberLimitHint").textContent = state.isPaid
-        ? `Formule Famille active (6 €/mois) : ${state.members.length}/6 membres maximum.`
-        : `Formule gratuite : ${state.members.length}/1 membre de la famille. Passez à la formule payante (de 2 membres à 6 membres maximum) à 6 €/mois.`;
+      const reachedMaxMembers = state.members.length >= MAX_MEMBERS_PER_PLAN;
+
+      document.getElementById("memberLimitHint").textContent = reachedMaxMembers
+        ? `Limite de ${state.members.length}/${MAX_MEMBERS_PER_PLAN} membres atteinte : au-delà de 4 membres, il faudra reprendre un abonnement.`
+        : state.isPaid
+          ? `Formule payante active (6 €/mois) : ${state.members.length}/${MAX_MEMBERS_PER_PLAN} membres maximum sur cet abonnement.`
+          : `Offre gratuite : 1 mois offert, puis formule payante dès le 1er membre jusqu'à 4 membres maximum (${state.members.length}/${MAX_MEMBERS_PER_PLAN}).`;
 
       const upgradeBox = document.getElementById("upgradeBox");
-      upgradeBox.innerHTML = state.isPaid
-        ? `
-          <strong>Formule Famille active — 6 €/mois</strong>
-          <p class="hint" style="margin: 4px 0 10px;">Formule payante : de 2 membres à 6 membres maximum.</p>
-          <button type="button" class="btn-secondary" onclick="togglePaidPlan()">Revenir à la formule Gratuite</button>
-        `
-        : `
-          <strong>Formule Famille — 6 €/mois</strong>
-          <p class="hint" style="margin: 4px 0 10px;">Formule payante de 2 membres à 6 membres maximum autour du proche suivi.</p>
-          <button type="button" class="btn-primary" onclick="togglePaidPlan()">Activer la formule Famille (6 €/mois)</button>
+      if (reachedMaxMembers) {
+        upgradeBox.innerHTML = `
+          <strong>Limite de 4 membres atteinte</strong>
+          <p class="hint" style="margin: 4px 0 10px;">Au-delà de 4 membres, il faudra reprendre un abonnement pour ajouter de nouveaux proches.</p>
+          <button type="button" class="btn-primary" onclick="alert('Pour ajouter plus de 4 membres, il faudra reprendre un abonnement supplémentaire.')">Reprendre un abonnement</button>
         `;
+      } else if (state.isPaid) {
+        upgradeBox.innerHTML = `
+          <strong>Formule payante active — 6 €/mois</strong>
+          <p class="hint" style="margin: 4px 0 10px;">Valable dès le 1er membre jusqu'à 4 membres maximum. Au-delà de 4 membres, il faudra reprendre un abonnement.</p>
+          <button type="button" class="btn-secondary" onclick="togglePaidPlan()">Passer en offre gratuite (1 mois)</button>
+        `;
+      } else {
+        upgradeBox.innerHTML = `
+          <strong>Offre gratuite : 1 mois — puis payante dès le 1er membre</strong>
+          <p class="hint" style="margin: 4px 0 10px;">Formule payante à 6 €/mois dès le 1er membre jusqu'à 4 membres maximum. Au-delà de 4 membres, il faudra reprendre un abonnement.</p>
+          <button type="button" class="btn-primary" onclick="togglePaidPlan()">Activer l'abonnement (6 €/mois)</button>
+        `;
+      }
     }
 
     render();
     loadFromSupabase();
+    setInterval(render, 60000);
   </script>
 </body>
 </html>
