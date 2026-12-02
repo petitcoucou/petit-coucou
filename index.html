@@ -373,14 +373,16 @@
       background: var(--primary-soft);
       border: 1px solid #c3daf9;
       border-radius: 14px;
-      padding: 12px;
+      padding: 14px;
       margin-top: 12px;
     }
 
     .legal-footer {
       margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
+      padding: 16px 14px;
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
       text-align: center;
       font-size: 0.8rem;
       color: var(--muted);
@@ -388,14 +390,14 @@
 
     .legal-disclaimer {
       margin-bottom: 10px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .legal-links {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 8px 14px;
+      gap: 8px 12px;
     }
 
     .legal-link-btn {
@@ -404,8 +406,8 @@
       padding: 0;
       color: var(--primary-dark);
       text-decoration: underline;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -502,43 +504,46 @@
         <div id="familyStatusBox" class="confirm-card waiting" style="margin-bottom: 0;"></div>
       </div>
 
-      <div class="family-section">
-        <h3>Envoyer un petit mot du jour</h3>
-        <p class="hint">Mamie Jeanne pourra appuyer sur « J'ai lu ✓ » dès réception.</p>
-        <form onsubmit="sendDailyNote(event)">
-          <input type="text" id="authorInput" value="Frédéric" placeholder="Votre prénom" required />
-          <textarea id="noteInput" placeholder="Écrire un petit mot doux..." required></textarea>
-          <button type="submit" class="btn-primary">Envoyer le petit mot</button>
-        </form>
+      <!-- Conteneur dynamique : abonnement avant les messages en gratuit, sous les messages une fois abonné -->
+      <div id="familyDynamicContainer">
+        <div class="family-section" id="subscriptionSection">
+          <h3>Membres de la famille</h3>
+          <p class="hint" id="memberLimitHint">
+            Formule gratuite : 1 membre de la famille. Passez à la formule payante (de 2 membres à 6 membres maximum) à 6 €/mois.
+          </p>
 
-        <div class="family-note-card" style="margin-top: 12px; background: #ffffff;">
-          <div class="note-kicker" id="familyNoteKicker">PETIT MOT DE FRÉDÉRIC</div>
-          <div class="note-body" id="familyNoteText">
-            Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.
-          </div>
-          <span id="familyReadStatus" class="unread-badge">Non lu pour le moment</span>
+          <ul class="member-list" id="memberList"></ul>
+
+          <form onsubmit="addFamilyMember(event)">
+            <input type="text" id="newMemberInput" placeholder="Prénom du membre (ex. Claire)" required />
+            <button type="submit" class="btn-secondary">Ajouter un membre</button>
+          </form>
+
+          <div class="plan-box" id="upgradeBox"></div>
         </div>
-      </div>
 
-      <div class="family-section">
-        <h3>Membres de la famille</h3>
-        <p class="hint" id="memberLimitHint">
-          Formule gratuite : 1 proche + 1 membre de la famille. Passez à la formule Famille (6 €/mois) pour inviter jusqu'à 6 membres.
-        </p>
+        <div class="family-section" id="messagesSection">
+          <h3>Envoyer un petit mot du jour</h3>
+          <p class="hint">Mamie Jeanne pourra appuyer sur « J'ai lu ✓ » dès réception.</p>
+          <form onsubmit="sendDailyNote(event)">
+            <input type="text" id="authorInput" value="Frédéric" placeholder="Votre prénom" required />
+            <textarea id="noteInput" placeholder="Écrire un petit mot doux..." required></textarea>
+            <button type="submit" class="btn-primary">Envoyer le petit mot</button>
+          </form>
 
-        <ul class="member-list" id="memberList"></ul>
-
-        <form onsubmit="addFamilyMember(event)">
-          <input type="text" id="newMemberInput" placeholder="Prénom du membre (ex. Claire)" required />
-          <button type="submit" class="btn-secondary">Ajouter un membre</button>
-        </form>
-
-        <div class="plan-box" id="upgradeBox"></div>
+          <div class="family-note-card" style="margin-top: 12px; background: #ffffff;">
+            <div class="note-kicker" id="familyNoteKicker">PETIT MOT DE FRÉDÉRIC</div>
+            <div class="note-body" id="familyNoteText">
+              Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.
+            </div>
+            <span id="familyReadStatus" class="unread-badge">Non lu pour le moment</span>
+          </div>
+        </div>
       </div>
 
       <footer class="legal-footer">
         <p class="legal-disclaimer">
-          Petit Coucou est un outil de lien familial quotidien et ne constitue ni un dispositif médical ni un service de téléassistance. En cas d'urgence, composez le 15 ou le 112.
+          <strong>Formules légales :</strong> Petit Coucou est un outil de lien familial quotidien et ne constitue ni un dispositif médical ni un service de téléassistance. En cas d'urgence, composez le 15 ou le 112.
         </p>
         <div class="legal-links">
           <button type="button" class="legal-link-btn" onclick="openLegalModal('mentions')">Mentions légales</button>
@@ -552,7 +557,7 @@
   </div>
 
   <!-- FENETRE MENTIONS LEGALES -->
-  <div id="legalModal" class="modal-backdrop hidden" onclick="closeLegalModal(event)">
+  <div id="legalModal" class="modal-backdrop hidden" onclick="closeLegalModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h4 id="legalModalTitle">Mentions légales</h4>
       <div class="modal-body" id="legalModalBody"></div>
@@ -593,7 +598,7 @@
         title: "Conditions Générales d'Utilisation et de Vente",
         body: `
           <p><strong>Nature du service :</strong> Petit Coucou est un service de lien familial et ne remplace en aucun cas un dispositif médical, une surveillance humaine ou un service de secours d'urgence (15 / 18 / 112).</p>
-          <p><strong>Formules :</strong> La formule Gratuite inclut 1 proche suivi et 1 membre de la famille. La formule Famille (6 €/mois TTC, sans engagement) permet de rattacher jusqu'à 6 membres de la famille.</p>
+          <p><strong>Formules :</strong> La formule Gratuite inclut 1 proche suivi et 1 membre de la famille. La formule Famille payante (6 €/mois TTC, sans engagement) permet de rattacher de 2 membres à 6 membres maximum.</p>
           <p><strong>Résiliation :</strong> L'abonnement mensuel est résiliable à tout moment depuis l'Espace Famille avant l'échéance suivante.</p>
         `
       },
@@ -693,9 +698,9 @@
 
       if (state.members.length >= getMaxMembers()) {
         if (!state.isPaid) {
-          alert("La formule gratuite permet 1 membre de la famille. Activez la formule Famille (6 €/mois) pour ajouter jusqu'à 6 membres.");
+          alert("La formule gratuite est limitée à 1 membre de la famille. Activez la formule Famille (de 2 membres à 6 membres maximum) à 6 €/mois.");
         } else {
-          alert("Vous avez atteint la limite de 6 membres de la famille.");
+          alert("Vous avez atteint la limite de 6 membres maximum.");
         }
         return;
       }
@@ -723,6 +728,19 @@
     function render() {
       document.getElementById("todayDateLabel").textContent = formatFrenchDate();
       document.getElementById("greetingTitle").textContent = `Bonjour ${state.lovedOne}`;
+
+      // Positionnement du bloc abonnement : avant les messages en gratuit, sous les messages une fois abonné
+      const dynamicContainer = document.getElementById("familyDynamicContainer");
+      const subscriptionSection = document.getElementById("subscriptionSection");
+      const messagesSection = document.getElementById("messagesSection");
+
+      if (state.isPaid) {
+        dynamicContainer.appendChild(messagesSection);
+        dynamicContainer.appendChild(subscriptionSection);
+      } else {
+        dynamicContainer.appendChild(subscriptionSection);
+        dynamicContainer.appendChild(messagesSection);
+      }
 
       const heroBtn = document.getElementById("heroCoucouBtn");
       const heroMain = document.getElementById("heroMainText");
@@ -813,19 +831,19 @@
       });
 
       document.getElementById("memberLimitHint").textContent = state.isPaid
-        ? `Formule Famille active (6 €/mois) : ${state.members.length}/6 membres.`
-        : `Formule gratuite : ${state.members.length}/1 membre de la famille. Passez à la formule Famille (6 €/mois) pour inviter jusqu'à 6 membres.`;
+        ? `Formule Famille active (6 €/mois) : ${state.members.length}/6 membres maximum.`
+        : `Formule gratuite : ${state.members.length}/1 membre de la famille. Passez à la formule payante (de 2 membres à 6 membres maximum) à 6 €/mois.`;
 
       const upgradeBox = document.getElementById("upgradeBox");
       upgradeBox.innerHTML = state.isPaid
         ? `
           <strong>Formule Famille active — 6 €/mois</strong>
-          <p class="hint" style="margin: 4px 0 10px;">Vous pouvez rattacher jusqu'à 6 membres de la famille.</p>
+          <p class="hint" style="margin: 4px 0 10px;">Formule payante : de 2 membres à 6 membres maximum.</p>
           <button type="button" class="btn-secondary" onclick="togglePaidPlan()">Revenir à la formule Gratuite</button>
         `
         : `
           <strong>Formule Famille — 6 €/mois</strong>
-          <p class="hint" style="margin: 4px 0 10px;">Rattachez de 2 à 6 membres de la famille autour du proche suivi.</p>
+          <p class="hint" style="margin: 4px 0 10px;">Formule payante de 2 membres à 6 membres maximum autour du proche suivi.</p>
           <button type="button" class="btn-primary" onclick="togglePaidPlan()">Activer la formule Famille (6 €/mois)</button>
         `;
     }
