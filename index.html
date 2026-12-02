@@ -170,7 +170,7 @@
       padding: 16px;
       margin-bottom: 16px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 14px;
     }
 
@@ -195,7 +195,6 @@
       font-weight: 800;
       font-size: 1rem;
       flex-shrink: 0;
-      margin-top: 2px;
     }
 
     .info-circle {
@@ -209,7 +208,6 @@
       font-weight: 800;
       font-size: 1rem;
       flex-shrink: 0;
-      margin-top: 2px;
     }
 
     .confirm-title {
@@ -220,9 +218,8 @@
     }
 
     .confirm-desc {
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       color: #2c425c;
-      margin-bottom: 8px;
     }
 
     .reset-link {
@@ -380,8 +377,78 @@
       margin-top: 12px;
     }
 
+    .legal-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legal-disclaimer {
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .legal-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    .legal-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--primary-dark);
+      text-decoration: underline;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 38, 63, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 16px 36px rgba(18, 38, 63, 0.18);
+    }
+
+    .modal-card h4 {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    .modal-body {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .modal-body p {
+      margin-bottom: 8px;
+    }
+
     .hidden {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
@@ -412,7 +479,7 @@
       </div>
 
       <button type="button" class="hero-btn ready" id="heroCoucouBtn" onclick="sendCheckIn()">
-        <span class="hero-main-text" id="heroMainText">Envoyer mon<br>Petit Coucou</span>
+        <span class="hero-main-text" id="heroMainText">ENVOYER MON<br>PETIT COUCOU</span>
         <span class="hero-sub-text" id="heroSubText">Appuyez ici pour prévenir votre famille</span>
       </button>
 
@@ -468,7 +535,29 @@
 
         <div class="plan-box" id="upgradeBox"></div>
       </div>
+
+      <footer class="legal-footer">
+        <p class="legal-disclaimer">
+          Petit Coucou est un outil de lien familial quotidien et ne constitue ni un dispositif médical ni un service de téléassistance. En cas d'urgence, composez le 15 ou le 112.
+        </p>
+        <div class="legal-links">
+          <button type="button" class="legal-link-btn" onclick="openLegalModal('mentions')">Mentions légales</button>
+          <span>•</span>
+          <button type="button" class="legal-link-btn" onclick="openLegalModal('cgu')">CGU &amp; CGV</button>
+          <span>•</span>
+          <button type="button" class="legal-link-btn" onclick="openLegalModal('rgpd')">Confidentialité (RGPD)</button>
+        </div>
+      </footer>
     </section>
+  </div>
+
+  <!-- FENETRE MENTIONS LEGALES -->
+  <div id="legalModal" class="modal-backdrop hidden" onclick="closeLegalModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h4 id="legalModalTitle">Mentions légales</h4>
+      <div class="modal-body" id="legalModalBody"></div>
+      <button type="button" class="btn-primary" style="width: 100%;" onclick="closeLegalModal()">Fermer</button>
+    </div>
   </div>
 
   <script>
@@ -476,7 +565,6 @@
       view: "lovedOne",
       isPaid: false,
       lovedOne: "Mamie Jeanne",
-      primaryMember: "Frédéric",
       checkIn: {
         sent: false,
         time: "09h15"
@@ -491,6 +579,45 @@
         { id: 1, name: "Frédéric", primary: true }
       ]
     };
+
+    const legalTexts = {
+      mentions: {
+        title: "Mentions légales",
+        body: `
+          <p><strong>Éditeur du service :</strong> Petit Coucou (petitcoucou.org).</p>
+          <p><strong>Objet :</strong> Service numérique permettant à une personne de signaler sa présence quotidienne à ses proches et d'échanger un message court.</p>
+          <p><strong>Hébergement :</strong> Interface hébergée via GitHub Pages ; base de données hébergée dans l'Union européenne (Francfort, Allemagne).</p>
+        `
+      },
+      cgu: {
+        title: "Conditions Générales d'Utilisation et de Vente",
+        body: `
+          <p><strong>Nature du service :</strong> Petit Coucou est un service de lien familial et ne remplace en aucun cas un dispositif médical, une surveillance humaine ou un service de secours d'urgence (15 / 18 / 112).</p>
+          <p><strong>Formules :</strong> La formule Gratuite inclut 1 proche suivi et 1 membre de la famille. La formule Famille (6 €/mois TTC, sans engagement) permet de rattacher jusqu'à 6 membres de la famille.</p>
+          <p><strong>Résiliation :</strong> L'abonnement mensuel est résiliable à tout moment depuis l'Espace Famille avant l'échéance suivante.</p>
+        `
+      },
+      rgpd: {
+        title: "Politique de confidentialité (RGPD)",
+        body: `
+          <p><strong>Données collectées :</strong> Prénoms des participants, horodatage des Petits Coucous, petits mots du jour et confirmations de lecture.</p>
+          <p><strong>Finalité :</strong> Exclusivement le fonctionnement du lien familial entre le proche suivi et les membres autorisés de son cercle.</p>
+          <p><strong>Vos droits :</strong> Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de l'ensemble des données de votre espace familial.</p>
+        `
+      }
+    };
+
+    function openLegalModal(key) {
+      const item = legalTexts[key];
+      if (!item) return;
+      document.getElementById("legalModalTitle").textContent = item.title;
+      document.getElementById("legalModalBody").innerHTML = item.body;
+      document.getElementById("legalModal").classList.remove("hidden");
+    }
+
+    function closeLegalModal() {
+      document.getElementById("legalModal").classList.add("hidden");
+    }
 
     function formatFrenchDate() {
       const now = new Date();
@@ -613,7 +740,6 @@
           <div class="check-circle">✓</div>
           <div>
             <div class="confirm-title">Petit Coucou envoyé à ${state.checkIn.time} !</div>
-            <div class="confirm-desc">${state.primaryMember} est prévenu.</div>
             <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
           </div>
         `;
