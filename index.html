@@ -358,7 +358,7 @@
     }
 
     .history-block {
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
     }
@@ -395,29 +395,36 @@
     .history-item {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .history-item-top {
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 5px;
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 0.9rem;
     }
 
-    .history-author {
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
-    .history-text {
-      font-size: 0.94rem;
+    .history-item-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
       color: var(--text);
-      margin-bottom: 8px;
+    }
+
+    .history-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green-main);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .history-item-date {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .member-list {
@@ -570,6 +577,14 @@
         <h3>Dernier Petit Coucou de Mamie Jeanne</h3>
         <p class="hint">Jusqu'à 3 Petits Coucous par jour.</p>
         <div id="familyStatusBox" class="confirm-card waiting" style="margin-bottom: 0;"></div>
+
+        <div class="history-block">
+          <div class="history-header">
+            <span class="history-title">Historique des 7 derniers jours</span>
+            <span class="history-pill" id="coucouHistoryCountPill">2 envois</span>
+          </div>
+          <ul class="history-list" id="coucouHistoryList"></ul>
+        </div>
       </div>
 
       <!-- Conteneur dynamique : abonnement avant les messages en gratuit, sous les messages une fois abonné -->
@@ -599,12 +614,12 @@
             <button type="submit" class="btn-primary">Envoyer le petit mot</button>
           </form>
 
-          <div class="history-block">
-            <div class="history-header">
-              <span class="history-title">Historique des 7 derniers jours</span>
-              <span class="history-pill" id="historyCountPill">2 messages</span>
+          <div class="family-note-card" style="margin-top: 12px; background: #ffffff;">
+            <div class="note-kicker" id="familyNoteKicker">PETIT MOT DE FRÉDÉRIC</div>
+            <div class="note-body" id="familyNoteText">
+              Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.
             </div>
-            <ul class="history-list" id="historyList"></ul>
+            <span id="familyReadStatus" class="unread-badge">Non lu pour le moment</span>
           </div>
         </div>
       </div>
@@ -636,31 +651,27 @@
   <script>
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
+    function makePastTimestamp(daysAgo, hours, minutes) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      d.setHours(hours, minutes, 0, 0);
+      return d.getTime();
+    }
+
     const state = {
       view: "lovedOne",
       isPaid: false,
       lovedOne: "Mamie Jeanne",
-      checkIn: {
-        count: 0,
-        maxPerDay: 3,
-        time: "09h15"
-      },
-      messages: [
-        {
-          id: 102,
-          author: "Frédéric",
-          text: "Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.",
-          createdAt: Date.now() - 2 * 60 * 60 * 1000,
-          readAt: null
-        },
-        {
-          id: 101,
-          author: "Frédéric",
-          text: "Bonne journée Mamie, pense à bien te couvrir s'il fait frais ce matin !",
-          createdAt: Date.now() - 26 * 60 * 60 * 1000,
-          readAt: "10h42"
-        }
+      maxPerDay: 3,
+      checkIns: [
+        { id: 2, createdAt: makePastTimestamp(1, 9, 15) },
+        { id: 1, createdAt: makePastTimestamp(2, 10, 5) }
       ],
+      note: {
+        author: "Frédéric",
+        text: "Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.",
+        readAt: null
+      },
       members: [
         { id: 1, name: "Frédéric", primary: true }
       ]
@@ -686,7 +697,7 @@
       rgpd: {
         title: "Politique de confidentialité (RGPD)",
         body: `
-          <p><strong>Données collectées :</strong> Prénoms des participants, horodatage des Petits Coucous (jusqu'à 3 par jour), petits mots conservés sur 7 jours glissants et confirmations de lecture.</p>
+          <p><strong>Données collectées :</strong> Prénoms des participants, horodatage des Petits Coucous (jusqu'à 3 par jour, conservés sur 7 jours glissants), petit mot du jour et confirmation de lecture.</p>
           <p><strong>Finalité :</strong> Exclusivement le fonctionnement du lien familial entre le proche suivi et les membres autorisés de son cercle.</p>
           <p><strong>Vos droits :</strong> Conformément au RGPD, vous disposez d'un droit d'accès, de rectification et de suppression de l'ensemble des données de votre espace familial.</p>
         `
@@ -725,14 +736,28 @@
       return now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     }
 
-    function formatMessageDate(timestamp) {
+    function formatTime(timestamp) {
+      return new Date(timestamp).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function isToday(timestamp) {
+      const d = new Date(timestamp);
+      const now = new Date();
+      return (
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+      );
+    }
+
+    function formatEventDate(timestamp) {
       const date = new Date(timestamp);
       const now = new Date();
-      const timeStr = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const timeStr = formatTime(timestamp);
 
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const msgDayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-      const diffDays = Math.round((todayStart - msgDayStart) / (24 * 60 * 60 * 1000));
+      const eventDayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+      const diffDays = Math.round((todayStart - eventDayStart) / (24 * 60 * 60 * 1000));
 
       if (diffDays === 0) return `Aujourd'hui à ${timeStr}`;
       if (diffDays === 1) return `Hier à ${timeStr}`;
@@ -740,11 +765,15 @@
       return `${dayLabel} à ${timeStr}`;
     }
 
-    function getRecentMessages() {
+    function getRecentCheckIns() {
       const cutoff = Date.now() - SEVEN_DAYS_MS;
-      return state.messages
-        .filter((m) => m.createdAt >= cutoff)
+      return state.checkIns
+        .filter((c) => c.createdAt >= cutoff)
         .sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    function getTodayCheckIns() {
+      return getRecentCheckIns().filter((c) => isToday(c.createdAt));
     }
 
     function switchView(viewName) {
@@ -757,28 +786,26 @@
     }
 
     function sendCheckIn() {
-      if (state.checkIn.count >= state.checkIn.maxPerDay) return;
-      state.checkIn.count += 1;
-      state.checkIn.time = formatNow();
+      if (getTodayCheckIns().length >= state.maxPerDay) return;
+      state.checkIns.unshift({
+        id: Date.now(),
+        createdAt: Date.now()
+      });
       render();
     }
 
     function resetCheckIn() {
-      state.checkIn.count = 0;
+      state.checkIns = state.checkIns.filter((c) => !isToday(c.createdAt));
       render();
     }
 
     function markNoteAsRead() {
-      const recent = getRecentMessages();
-      if (!recent.length) return;
-      recent[0].readAt = formatNow();
+      state.note.readAt = formatNow();
       render();
     }
 
     function resetNoteRead() {
-      const recent = getRecentMessages();
-      if (!recent.length) return;
-      recent[0].readAt = null;
+      state.note.readAt = null;
       render();
     }
 
@@ -788,13 +815,11 @@
       const text = document.getElementById("noteInput").value.trim();
       if (!text) return;
 
-      state.messages.unshift({
-        id: Date.now(),
+      state.note = {
         author,
         text,
-        createdAt: Date.now(),
         readAt: null
-      });
+      };
       document.getElementById("noteInput").value = "";
       render();
     }
@@ -861,8 +886,12 @@
       const confirmBox = document.getElementById("confirmBox");
       const familyStatusBox = document.getElementById("familyStatusBox");
 
-      const count = state.checkIn.count;
-      const max = state.checkIn.maxPerDay;
+      const recentCheckIns = getRecentCheckIns();
+      const todayCheckIns = getTodayCheckIns();
+      const count = todayCheckIns.length;
+      const max = state.maxPerDay;
+      const latestCheckIn = recentCheckIns[0];
+      const latestLabel = latestCheckIn ? formatEventDate(latestCheckIn.createdAt) : "aucun ces 7 derniers jours";
 
       if (count === 0) {
         heroBtn.className = "hero-btn ready";
@@ -875,7 +904,7 @@
           <div class="info-circle">•</div>
           <div>
             <div class="confirm-title">En attente du Petit Coucou du jour</div>
-            <div class="confirm-desc">Dernier envoi : aujourd'hui à ${state.checkIn.time}</div>
+            <div class="confirm-desc">Dernier envoi : ${escapeHtml(latestLabel)}</div>
           </div>
         `;
 
@@ -884,10 +913,11 @@
           <div class="info-circle">•</div>
           <div>
             <div class="confirm-title">Pas encore d'envoi aujourd'hui (0/${max})</div>
-            <div class="confirm-desc">Dernier Petit Coucou : aujourd'hui à ${state.checkIn.time}</div>
+            <div class="confirm-desc">Dernier Petit Coucou : ${escapeHtml(latestLabel)}</div>
           </div>
         `;
       } else if (count < max) {
+        const todayTime = formatTime(todayCheckIns[0].createdAt);
         heroBtn.className = "hero-btn sent";
         heroBtn.disabled = false;
         heroMain.innerHTML = "PETIT COUCOU<br>ENVOYÉ ✓";
@@ -897,7 +927,7 @@
         confirmBox.innerHTML = `
           <div class="check-circle">✓</div>
           <div>
-            <div class="confirm-title">Petit Coucou envoyé à ${state.checkIn.time} !</div>
+            <div class="confirm-title">Petit Coucou envoyé à ${todayTime} !</div>
             <div class="confirm-desc">${count} sur ${max} aujourd'hui</div>
             <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
           </div>
@@ -907,11 +937,12 @@
         familyStatusBox.innerHTML = `
           <div class="check-circle">✓</div>
           <div>
-            <div class="confirm-title">Petit Coucou reçu à ${state.checkIn.time} (${count}/${max})</div>
+            <div class="confirm-title">Petit Coucou reçu à ${todayTime} (${count}/${max})</div>
             <div class="confirm-desc">${state.lovedOne} a envoyé son Petit Coucou du jour.</div>
           </div>
         `;
       } else {
+        const todayTime = formatTime(todayCheckIns[0].createdAt);
         heroBtn.className = "hero-btn sent";
         heroBtn.disabled = true;
         heroMain.innerHTML = "PETIT COUCOU<br>ENVOYÉ ✓";
@@ -921,7 +952,7 @@
         confirmBox.innerHTML = `
           <div class="check-circle">✓</div>
           <div>
-            <div class="confirm-title">Petit Coucou envoyé à ${state.checkIn.time} !</div>
+            <div class="confirm-title">Petit Coucou envoyé à ${todayTime} !</div>
             <div class="confirm-desc">${max} sur ${max} aujourd'hui — limite atteinte jusqu'à demain</div>
             <button type="button" class="reset-link" onclick="resetCheckIn()">Recommencer l'essai</button>
           </div>
@@ -931,63 +962,58 @@
         familyStatusBox.innerHTML = `
           <div class="check-circle">✓</div>
           <div>
-            <div class="confirm-title">Petit Coucou reçu à ${state.checkIn.time} (${max}/${max})</div>
+            <div class="confirm-title">Petit Coucou reçu à ${todayTime} (${max}/${max})</div>
             <div class="confirm-desc">${state.lovedOne} a envoyé ses ${max} Petits Coucous du jour.</div>
           </div>
         `;
       }
 
-      // Affichage du dernier message dans l'Espace Proche
-      const recentMessages = getRecentMessages();
-      const latestNote = recentMessages[0];
-      const procheReadArea = document.getElementById("procheReadArea");
+      // Historique des Petits Coucous sur les 7 derniers jours
+      const coucouHistoryList = document.getElementById("coucouHistoryList");
+      const coucouHistoryCountPill = document.getElementById("coucouHistoryCountPill");
+      coucouHistoryCountPill.textContent = `${recentCheckIns.length} envoi${recentCheckIns.length > 1 ? "s" : ""}`;
+      coucouHistoryList.innerHTML = "";
 
-      if (latestNote) {
-        document.getElementById("procheNoteKicker").textContent = `PETIT MOT DE ${latestNote.author.toUpperCase()}`;
-        document.getElementById("procheNoteText").textContent = latestNote.text;
-
-        if (latestNote.readAt) {
-          procheReadArea.innerHTML = `
-            <span class="read-badge">J'ai lu ✓ (${latestNote.readAt})</span>
-            <button type="button" class="reset-link" style="margin-left: 10px;" onclick="resetNoteRead()">Réinitialiser</button>
-          `;
-        } else {
-          procheReadArea.innerHTML = `
-            <button type="button" class="btn-primary" onclick="markNoteAsRead()">J'ai lu ✓</button>
-          `;
-        }
+      if (recentCheckIns.length === 0) {
+        coucouHistoryList.innerHTML = `<li class="history-item" style="color: var(--muted);">Aucun Petit Coucou au cours des 7 derniers jours.</li>`;
       } else {
-        document.getElementById("procheNoteKicker").textContent = "PETIT MOT DE LA FAMILLE";
-        document.getElementById("procheNoteText").textContent = "Aucun petit mot envoyé ces 7 derniers jours.";
-        procheReadArea.innerHTML = "";
-      }
-
-      // Historique des 7 derniers jours dans l'Espace Famille
-      const historyList = document.getElementById("historyList");
-      const historyCountPill = document.getElementById("historyCountPill");
-      historyCountPill.textContent = `${recentMessages.length} message${recentMessages.length > 1 ? "s" : ""}`;
-      historyList.innerHTML = "";
-
-      if (recentMessages.length === 0) {
-        historyList.innerHTML = `<li class="history-item" style="color: var(--muted); font-size: 0.9rem;">Aucun message au cours des 7 derniers jours.</li>`;
-      } else {
-        recentMessages.forEach((msg) => {
+        recentCheckIns.forEach((item) => {
           const li = document.createElement("li");
           li.className = "history-item";
-          const statusBadge = msg.readAt
-            ? `<span class="read-badge">Lu par ${escapeHtml(state.lovedOne)} à ${escapeHtml(msg.readAt)} ✓</span>`
-            : `<span class="unread-badge">Non lu pour le moment</span>`;
-
           li.innerHTML = `
-            <div class="history-item-top">
-              <span class="history-author">${escapeHtml(msg.author)}</span>
-              <span>${escapeHtml(formatMessageDate(msg.createdAt))}</span>
-            </div>
-            <div class="history-text">${escapeHtml(msg.text)}</div>
-            <div>${statusBadge}</div>
+            <span class="history-item-label">
+              <span class="history-dot"></span>
+              Petit Coucou envoyé ✓
+            </span>
+            <span class="history-item-date">${escapeHtml(formatEventDate(item.createdAt))}</span>
           `;
-          historyList.appendChild(li);
+          coucouHistoryList.appendChild(li);
         });
+      }
+
+      // Affichage du petit mot du jour
+      const kicker = `PETIT MOT DE ${state.note.author.toUpperCase()}`;
+      document.getElementById("procheNoteKicker").textContent = kicker;
+      document.getElementById("procheNoteText").textContent = state.note.text;
+      document.getElementById("familyNoteKicker").textContent = kicker;
+      document.getElementById("familyNoteText").textContent = state.note.text;
+
+      const procheReadArea = document.getElementById("procheReadArea");
+      const familyReadStatus = document.getElementById("familyReadStatus");
+
+      if (state.note.readAt) {
+        procheReadArea.innerHTML = `
+          <span class="read-badge">J'ai lu ✓ (${state.note.readAt})</span>
+          <button type="button" class="reset-link" style="margin-left: 10px;" onclick="resetNoteRead()">Réinitialiser</button>
+        `;
+        familyReadStatus.className = "read-badge";
+        familyReadStatus.textContent = `Lu par ${state.lovedOne} à ${state.note.readAt} ✓`;
+      } else {
+        procheReadArea.innerHTML = `
+          <button type="button" class="btn-primary" onclick="markNoteAsRead()">J'ai lu ✓</button>
+        `;
+        familyReadStatus.className = "unread-badge";
+        familyReadStatus.textContent = "Non lu pour le moment";
       }
 
       // Membres de la famille
