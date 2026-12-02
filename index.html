@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petit Coucou — Le lien quotidien simple et rassurant en famille</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f3f7fd;
@@ -581,7 +582,7 @@
         <div class="history-block">
           <div class="history-header">
             <span class="history-title">Historique des 7 derniers jours</span>
-            <span class="history-pill" id="coucouHistoryCountPill">2 envois</span>
+            <span class="history-pill" id="coucouHistoryCountPill">0 envoi</span>
           </div>
           <ul class="history-list" id="coucouHistoryList"></ul>
         </div>
@@ -649,24 +650,19 @@
   </div>
 
   <script>
+    const SUPABASE_URL = "https://jwwrdtccnvuihznkwgeb.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_2PhvE0VKxIWxN1uLRqwaQQ_-Q8zuXjE";
+    const HOUSEHOLD_ID = "mamie-jeanne";
     const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-    function makePastTimestamp(daysAgo, hours, minutes) {
-      const d = new Date();
-      d.setDate(d.getDate() - daysAgo);
-      d.setHours(hours, minutes, 0, 0);
-      return d.getTime();
-    }
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const state = {
       view: "lovedOne",
       isPaid: false,
       lovedOne: "Mamie Jeanne",
       maxPerDay: 3,
-      checkIns: [
-        { id: 2, createdAt: makePastTimestamp(1, 9, 15) },
-        { id: 1, createdAt: makePastTimestamp(2, 10, 5) }
-      ],
+      checkIns: [],
       note: {
         author: "Frédéric",
         text: "Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.",
@@ -776,6 +772,70 @@
       return getRecentCheckIns().filter((c) => isToday(c.createdAt));
     }
 
+    async function loadFromSupabase() {
+      const cutoffIso = new Date(Date.now() - SEVEN_DAYS_MS).toISOString();
+
+      const { data: houseData } = await db
+        .from("household_state")
+        .select("*")
+        .eq("id", HOUSEHOLD_ID)
+        .maybeSingle();
+
+      if (houseData) {
+        state.lovedOne = houseData.loved_one_name || "Mamie Jeanne";
+        state.isPaid = Boolean(houseData.is_paid);
+        state.maxPerDay = houseData.max_per_day || 3;
+        state.note = {
+          author: houseData.daily_note_author || "Frédéric",
+          text: houseData.daily_note_text || "Coucou Mamie ! Je passe te voir demain après le travail avec une tarte aux pommes.",
+          readAt: houseData.daily_note_read_at || null
+        };
+      }
+
+      const { data: checkInRows } = await db
+        .from("check_ins")
+        .select("id, created_at")
+        .eq("household_id", HOUSEHOLD_ID)
+        .gte("created_at", cutoffIso)
+        .order("created_at", { ascending: false });
+
+      if (Array.isArray(checkInRows)) {
+        state.checkIns = checkInRows.map((row) => ({
+          id: row.id,
+          createdAt: new Date(row.created_at).getTime()
+        }));
+      }
+
+      const { data: memberRows } = await db
+        .from("family_members")
+        .select("id, name, is_primary")
+        .eq("household_id", HOUSEHOLD_ID)
+        .order("id", { ascending: true });
+
+      if (Array.isArray(memberRows) && memberRows.length > 0) {
+        state.members = memberRows.map((row) => ({
+          id: row.id,
+          name: row.name,
+          primary: Boolean(row.is_primary)
+        }));
+      }
+
+      render();
+    }
+
+    async function saveHouseholdState() {
+      await db.from("household_state").upsert({
+        id: HOUSEHOLD_ID,
+        loved_one_name: state.lovedOne,
+        is_paid: state.isPaid,
+        max_per_day: state.maxPerDay,
+        daily_note_author: state.note.author,
+        daily_note_text: state.note.text,
+        daily_note_read_at: state.note.readAt,
+        updated_at: new Date().toISOString()
+      });
+    }
+
     function switchView(viewName) {
       state.view = viewName;
       document.getElementById("viewLovedOne").classList.toggle("hidden", viewName !== "lovedOne");
@@ -785,31 +845,49 @@
       render();
     }
 
-    function sendCheckIn() {
+    async function sendCheckIn() {
       if (getTodayCheckIns().length >= state.maxPerDay) return;
-      state.checkIns.unshift({
-        id: Date.now(),
-        createdAt: Date.now()
-      });
+      const nowMs = Date.now();
+      const tempItem = { id: nowMs, createdAt: nowMs };
+      state.checkIns.unshift(tempItem);
       render();
+
+      const { data } = await db
+        .from("check_ins")
+        .insert({ household_id: HOUSEHOLD_ID, created_at: new Date(nowMs).toISOString() })
+        .select("id, created_at")
+        .single();
+
+      if (data) {
+        tempItem.id = data.id;
+        tempItem.createdAt = new Date(data.created_at).getTime();
+        render();
+      }
     }
 
-    function resetCheckIn() {
+    async function resetCheckIn() {
+      const todayIds = getTodayCheckIns().map((c) => c.id);
       state.checkIns = state.checkIns.filter((c) => !isToday(c.createdAt));
       render();
+
+      if (todayIds.length > 0) {
+        await db.from("check_ins").delete().in("id", todayIds);
+      }
     }
 
-    function markNoteAsRead() {
+    async function markNoteAsRead() {
       state.note.readAt = formatNow();
       render();
+      await saveHouseholdState();
     }
 
-    function resetNoteRead() {
+    async function resetNoteRead() {
       state.note.readAt = null;
       render();
+      await saveHouseholdState();
     }
 
-    function sendDailyNote(event) {
+    async function sendDailyNote(event) {
       event.preventDefault();
       const author = document.getElementById("authorInput").value.trim() || "Famille";
       const text = document.getElementById("noteInput").value.trim();
@@ -822,13 +900,14 @@
       };
       document.getElementById("noteInput").value = "";
       render();
+      await saveHouseholdState();
     }
 
     function getMaxMembers() {
       return state.isPaid ? 6 : 1;
     }
 
-    function addFamilyMember(event) {
+    async function addFamilyMember(event) {
       event.preventDefault();
       const input = document.getElementById("newMemberInput");
       const name = input.value.trim();
@@ -843,31 +922,40 @@
         return;
       }
 
-      state.members.push({
-        id: Date.now(),
-        name,
-        primary: false
-      });
+      const tempMember = { id: Date.now(), name, primary: false };
+      state.members.push(tempMember);
       input.value = "";
       render();
+
+      const { data } = await db
+        .from("family_members")
+        .insert({ household_id: HOUSEHOLD_ID, name, is_primary: false })
+        .select("id, name, is_primary")
+        .single();
+
+      if (data) {
+        tempMember.id = data.id;
+        render();
+      }
     }
 
-    function removeMember(id) {
+    async function removeMember(id) {
       if (state.members.length <= 1) return;
       state.members = state.members.filter((m) => m.id !== id);
       render();
+      await db.from("family_members").delete().eq("id", id);
     }
 
-    function togglePaidPlan() {
+    async function togglePaidPlan() {
       state.isPaid = !state.isPaid;
       render();
+      await saveHouseholdState();
     }
 
     function render() {
       document.getElementById("todayDateLabel").textContent = formatFrenchDate();
       document.getElementById("greetingTitle").textContent = `Bonjour ${state.lovedOne}`;
 
-      // Positionnement du bloc abonnement : avant les messages en gratuit, sous les messages une fois abonné
       const dynamicContainer = document.getElementById("familyDynamicContainer");
       const subscriptionSection = document.getElementById("subscriptionSection");
       const messagesSection = document.getElementById("messagesSection");
@@ -968,7 +1056,6 @@
         `;
       }
 
-      // Historique des Petits Coucous sur les 7 derniers jours
       const coucouHistoryList = document.getElementById("coucouHistoryList");
       const coucouHistoryCountPill = document.getElementById("coucouHistoryCountPill");
       coucouHistoryCountPill.textContent = `${recentCheckIns.length} envoi${recentCheckIns.length > 1 ? "s" : ""}`;
@@ -991,7 +1078,6 @@
         });
       }
 
-      // Affichage du petit mot du jour
       const kicker = `PETIT MOT DE ${state.note.author.toUpperCase()}`;
       document.getElementById("procheNoteKicker").textContent = kicker;
       document.getElementById("procheNoteText").textContent = state.note.text;
@@ -1016,7 +1102,6 @@
         familyReadStatus.textContent = "Non lu pour le moment";
       }
 
-      // Membres de la famille
       const memberList = document.getElementById("memberList");
       memberList.innerHTML = "";
       state.members.forEach((member) => {
@@ -1048,6 +1133,7 @@
     }
 
     render();
+    loadFromSupabase();
   </script>
 </body>
 </html>
