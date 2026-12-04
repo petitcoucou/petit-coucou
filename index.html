@@ -320,12 +320,43 @@
       gap: 10px;
     }
 
-    .legal {
+    .legal-footer {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       text-align: center;
+    }
+
+    .legal-warning {
       font-size: 0.78rem;
       color: var(--muted);
       line-height: 1.45;
-      padding: 4px 8px;
+    }
+
+    .legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .legal-link-btn {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .legal-link-btn:active {
+      background: #eff6ff;
     }
 
     .hidden {
@@ -336,6 +367,78 @@
       text-align: center;
       font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    /* Fenêtre modale légale */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1000;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-close {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      overflow-y: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-body h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
     }
   </style>
 </head>
@@ -439,14 +542,35 @@
         </div>
       </div>
 
-      <p class="legal">
-        Service de lien familial bienveillant — ne remplace pas un dispositif médical ou de téléassistance d'urgence.<br />
-        Données hébergées en Europe (Francfort) • Historique automatiquement limité aux 7 derniers jours.
-      </p>
+      <!-- Mentions légales & informations réglementaires -->
+      <footer class="legal-footer">
+        <p class="legal-warning">
+          <strong>Information importante :</strong> Petit Coucou est un service de lien familial bienveillant. Il ne constitue ni un dispositif médical, ni un service de téléassistance ou d'alerte d'urgence. En cas d'urgence vitale ou médicale, composez immédiatement le <strong>15 (SAMU)</strong> ou le <strong>112</strong>.
+        </p>
+        <div class="legal-links">
+          <button type="button" class="legal-link-btn" data-legal="mentions">Mentions légales</button>
+          <button type="button" class="legal-link-btn" data-legal="cgu">CGU &amp; CGV</button>
+          <button type="button" class="legal-link-btn" data-legal="rgpd">Confidentialité (RGPD)</button>
+        </div>
+        <p class="legal-warning" style="font-size:0.74rem;">
+          © 2026 Petit Coucou • Données hébergées en Union européenne (Francfort)
+        </p>
+      </footer>
     </section>
 
     <div id="syncFooter" class="sync-footer">Connexion à Supabase...</div>
   </main>
+
+  <!-- Modale Mentions légales / CGU-CGV / RGPD -->
+  <div id="legalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="legalModalTitle" class="modal-title">Mentions légales</h3>
+        <button id="closeLegalModalBtn" class="modal-close" type="button" aria-label="Fermer">✕</button>
+      </div>
+      <div id="legalModalBody" class="modal-body"></div>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://jwwrdtccnvuihznkwgeb.supabase.co';
@@ -454,6 +578,59 @@
     const HOUSEHOLD_ID = 'mamie-jeanne';
     const COOLDOWN_HOURS = 8;
     const MAX_MEMBERS_PER_PLAN = 4;
+
+    const LEGAL_DOCS = {
+      mentions: {
+        title: 'Mentions légales',
+        html: `
+          <h4>1. Éditeur du service</h4>
+          <p><strong>Petit Coucou</strong> — Application web de lien familial quotidien.<br/>
+          Responsable de publication : [Nom / Prénom ou Raison sociale]<br/>
+          Statut / Immatriculation : [Statut juridique &amp; n° SIRET]<br/>
+          Adresse : [Adresse postale de contact]<br/>
+          Contact : [Adresse e-mail de contact]</p>
+
+          <h4>2. Hébergement</h4>
+          <p><strong>Interface web :</strong> GitHub Pages — GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis.<br/>
+          <strong>Base de données :</strong> Supabase Inc. — Serveurs hébergés en Union européenne (région Francfort, Allemagne).</p>
+
+          <h4>3. Nature du service</h4>
+          <p>Petit Coucou est un outil numérique de partage de nouvelles quotidiennes entre proches. Il ne remplace en aucun cas un suivi médical, une surveillance humaine ou un dispositif de téléassistance d'urgence (15 / 112).</p>
+        `
+      },
+      cgu: {
+        title: 'Conditions Générales (CGU & CGV)',
+        html: `
+          <h4>1. Objet</h4>
+          <p>Les présentes conditions encadrent l'utilisation de l'application Petit Coucou permettant à un proche d'envoyer un signal de bien-être quotidien à son cercle familial et d'échanger un mot du jour.</p>
+
+          <h4>2. Fonctionnement des Petits Coucous</h4>
+          <p>Chaque foyer dispose de <strong>2 Petits Coucous par jour maximum</strong>, espacés d'un délai de sécurité de <strong>8 heures</strong> entre deux envois, ainsi que d'un espace d'échange pour le message du jour avec confirmation de lecture.</p>
+
+          <h4>3. Offre découverte et abonnement Famille</h4>
+          <p>Le service bénéficie d'une <strong>offre gratuite d'1 mois</strong>. À l'issue de cette période d'essai, le service est payant dès le 1er membre au tarif de <strong>6 € TTC / mois</strong> pour un cercle familial allant jusqu'à <strong>4 membres maximum</strong>. Au-delà de 4 membres, la souscription d'un abonnement supplémentaire est requise.</p>
+
+          <h4>4. Résiliation et responsabilité</h4>
+          <p>L'abonnement est sans engagement et résiliable à tout moment avant le renouvellement mensuel. L'éditeur met tout en œuvre pour assurer la disponibilité du service mais ne saurait être tenu responsable en cas d'indisponibilité temporaire du réseau internet ou mobile de l'utilisateur.</p>
+        `
+      },
+      rgpd: {
+        title: 'Politique de confidentialité (RGPD)',
+        html: `
+          <h4>1. Données collectées</h4>
+          <p>Petit Coucou applique le principe de minimisation des données : seuls les prénoms des membres du foyer, l'horodatage des Petits Coucous et le message du jour sont enregistrés pour faire fonctionner le service.</p>
+
+          <h4>2. Durée de conservation</h4>
+          <p>L'historique des Petits Coucous affiché dans l'Espace Famille est automatiquement limité aux <strong>7 derniers jours</strong>. Les données du foyer sont conservées uniquement pendant la durée active du compte.</p>
+
+          <h4>3. Hébergement et sécurité</h4>
+          <p>Les données applicatives sont hébergées en Union européenne (Francfort, Allemagne) via Supabase avec chiffrement des échanges (HTTPS/TLS). Aucune donnée personnelle n'est vendue ni cédée à des tiers à des fins publicitaires.</p>
+
+          <h4>4. Vos droits</h4>
+          <p>Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification et de suppression de vos données en écrivant à l'adresse de contact indiquée dans les mentions légales.</p>
+        `
+      }
+    };
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -493,8 +670,24 @@
       addMemberBtn: document.getElementById('addMemberBtn'),
       memberLimitMsg: document.getElementById('memberLimitMsg'),
       planDetails: document.getElementById('planDetails'),
-      togglePlanBtn: document.getElementById('togglePlanBtn')
+      togglePlanBtn: document.getElementById('togglePlanBtn'),
+      legalModal: document.getElementById('legalModal'),
+      legalModalTitle: document.getElementById('legalModalTitle'),
+      legalModalBody: document.getElementById('legalModalBody'),
+      closeLegalModalBtn: document.getElementById('closeLegalModalBtn')
     };
+
+    function openLegalModal(key) {
+      const doc = LEGAL_DOCS[key];
+      if (!doc) return;
+      el.legalModalTitle.textContent = doc.title;
+      el.legalModalBody.innerHTML = doc.html;
+      el.legalModal.classList.add('open');
+    }
+
+    function closeLegalModal() {
+      el.legalModal.classList.remove('open');
+    }
 
     function showError(context, err) {
       console.error(context, err);
@@ -550,7 +743,6 @@
     async function loadAllData() {
       clearError();
       try {
-        // 1. Lire l'état du foyer (sans jamais écraser les valeurs existantes)
         let { data: household, error: hErr } = await db
           .from('household_state')
           .select('*')
@@ -575,7 +767,6 @@
           household = created;
         }
 
-        // 2. Lire les Petits Coucous des 7 derniers jours
         const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
         const { data: checkIns, error: ciErr } = await db
           .from('check_ins')
@@ -589,7 +780,6 @@
           return;
         }
 
-        // 3. Lire les membres de la famille
         const { data: members, error: mErr } = await db
           .from('family_members')
           .select('*')
@@ -621,7 +811,6 @@
       const todayCheckIns = state.weekCheckIns.filter(c => isSameLocalDay(c.created_at));
       const todayCount = todayCheckIns.length;
 
-      // Calcul du délai de 8 heures depuis le dernier envoi
       const lastCheckIn = state.weekCheckIns[0] || null;
       let msRemaining = 0;
       if (lastCheckIn) {
@@ -922,6 +1111,15 @@
       el.tabProche.classList.remove('active');
       el.viewFamille.classList.remove('hidden');
       el.viewProche.classList.add('hidden');
+    });
+
+    // Liens et fermeture de la modale légale
+    document.querySelectorAll('[data-legal]').forEach(btn => {
+      btn.addEventListener('click', () => openLegalModal(btn.getAttribute('data-legal')));
+    });
+    el.closeLegalModalBtn.addEventListener('click', closeLegalModal);
+    el.legalModal.addEventListener('click', (e) => {
+      if (e.target === el.legalModal) closeLegalModal();
     });
 
     el.sendCoucouBtn.addEventListener('click', sendPetitCoucou);
