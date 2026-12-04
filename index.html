@@ -903,7 +903,7 @@
       el.lovedOneSpan.textContent = h.loved_one_name;
       el.noteReadStatus.textContent = h.daily_note_read_at
         ? `Statut : Lu par ${h.loved_one_name} (${h.daily_note_read_at}) ✓`
-        : `Statut : Non lu pour le moment`;
+        : `Statut : Envoyé par ${h.daily_note_author || 'Frédéric'} • Non lu pour le moment`;
 
       const previousSelection = el.authorSelect.value;
       el.authorSelect.innerHTML = '';
@@ -917,10 +917,6 @@
         el.authorSelect.value = previousSelection;
       } else if (h.daily_note_author) {
         el.authorSelect.value = h.daily_note_author;
-      }
-
-      if (document.activeElement !== el.noteInput) {
-        el.noteInput.value = h.daily_note_text || '';
       }
 
       // Membres & Abonnement
@@ -1034,6 +1030,7 @@
         return;
       }
 
+      el.noteInput.value = '';
       await loadAllData();
     }
 
