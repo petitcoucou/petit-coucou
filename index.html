@@ -127,6 +127,11 @@
       gap: 14px;
     }
 
+    .proche-card {
+      padding: 26px 20px;
+      gap: 20px;
+    }
+
     .section-title {
       font-size: 1.1rem;
       font-weight: 800;
@@ -142,9 +147,9 @@
     .pill {
       display: inline-block;
       align-self: center;
-      padding: 6px 14px;
+      padding: 7px 16px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       font-weight: 700;
       background: #eff6ff;
       color: var(--primary);
@@ -157,17 +162,29 @@
 
     .big-btn {
       width: 100%;
+      min-height: 210px;
       border: none;
-      border-radius: 22px;
-      padding: 26px 20px;
+      border-radius: 28px;
+      padding: 40px 24px;
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #ffffff;
-      font-size: 1.25rem;
+      font-size: 1.55rem;
       font-weight: 800;
-      letter-spacing: 0.3px;
+      line-height: 1.3;
+      letter-spacing: 0.4px;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.3);
       transition: transform 0.12s, opacity 0.2s;
+    }
+
+    .big-btn-icon {
+      font-size: 2.6rem;
+      line-height: 1;
     }
 
     .big-btn:active:not(:disabled) {
@@ -182,32 +199,10 @@
 
     .cooldown-text {
       text-align: center;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       color: var(--muted);
       font-weight: 600;
-    }
-
-    .note-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .note-author {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #b45309;
-    }
-
-    .note-content {
-      font-size: 1.05rem;
-      line-height: 1.5;
-      color: #1e293b;
-      font-weight: 500;
+      min-height: 1.2em;
     }
 
     .btn {
@@ -227,11 +222,6 @@
 
     .btn-primary {
       background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-success {
-      background: var(--success);
       color: #ffffff;
     }
 
@@ -274,19 +264,7 @@
       font-size: 0.9rem;
     }
 
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    input, textarea, select {
+    input {
       width: 100%;
       padding: 11px 12px;
       border-radius: 12px;
@@ -294,11 +272,6 @@
       font-size: 0.95rem;
       background: #ffffff;
       color: var(--text);
-    }
-
-    textarea {
-      min-height: 78px;
-      resize: vertical;
     }
 
     .inline-form {
@@ -459,25 +432,20 @@
     </nav>
 
     <!-- ESPACE PROCHE -->
-    <section id="viewProche" class="card">
+    <section id="viewProche" class="card proche-card">
       <div style="text-align:center;">
-        <h1 id="procheGreeting" class="section-title" style="font-size:1.35rem;">Bonjour Mamie Jeanne ☀️</h1>
-        <p class="subtitle" style="margin-top:4px;">Un simple appui rassure toute la famille.</p>
+        <h1 id="procheGreeting" class="section-title" style="font-size:1.45rem;">Bonjour Mamie Jeanne ☀️</h1>
+        <p class="subtitle" style="margin-top:6px; font-size:0.95rem;">Un simple appui rassure toute la famille.</p>
       </div>
 
       <span id="procheCounterPill" class="pill">Chargement...</span>
 
       <button id="sendCoucouBtn" class="big-btn" type="button" disabled>
-        ENVOYER MON PETIT COUCOU
+        <span class="big-btn-icon">👋</span>
+        <span>ENVOYER MON<br>PETIT COUCOU</span>
       </button>
 
       <p id="procheCooldown" class="cooldown-text"></p>
-
-      <div class="note-box">
-        <div id="procheNoteAuthor" class="note-author">Petit mot de la famille</div>
-        <div id="procheNoteText" class="note-content">Chargement du message...</div>
-        <button id="markReadBtn" class="btn btn-success" type="button">J'ai lu le message ✓</button>
-      </div>
     </section>
 
     <!-- ESPACE FAMILLE -->
@@ -499,21 +467,6 @@
           <span id="historyCountLabel" class="subtitle" style="font-weight:700;">0 envoi</span>
         </div>
         <ul id="historyList" class="history-list"></ul>
-      </div>
-
-      <!-- Message du jour -->
-      <div class="card">
-        <h2 class="section-title">Message du jour pour <span id="lovedOneSpan">Mamie Jeanne</span></h2>
-        <p id="noteReadStatus" class="subtitle"></p>
-        <div class="field-group">
-          <label for="authorSelect">Expéditeur</label>
-          <select id="authorSelect"></select>
-        </div>
-        <div class="field-group">
-          <label for="noteInput">Votre petit mot</label>
-          <textarea id="noteInput" placeholder="Écrivez un mot doux pour la journée..."></textarea>
-        </div>
-        <button id="saveNoteBtn" class="btn btn-primary" type="button">Envoyer le message du jour</button>
       </div>
 
       <!-- Membres & Abonnement -->
@@ -602,10 +555,10 @@
         title: 'Conditions Générales (CGU & CGV)',
         html: `
           <h4>1. Objet</h4>
-          <p>Les présentes conditions encadrent l'utilisation de l'application Petit Coucou permettant à un proche d'envoyer un signal de bien-être quotidien à son cercle familial et d'échanger un mot du jour.</p>
+          <p>Les présentes conditions encadrent l'utilisation de l'application Petit Coucou permettant à un proche d'envoyer un signal de bien-être quotidien à son cercle familial.</p>
 
           <h4>2. Fonctionnement des Petits Coucous</h4>
-          <p>Chaque foyer dispose de <strong>2 Petits Coucous par jour maximum</strong>, espacés d'un délai de sécurité de <strong>8 heures</strong> entre deux envois, ainsi que d'un espace d'échange pour le message du jour avec confirmation de lecture.</p>
+          <p>Chaque foyer dispose de <strong>2 Petits Coucous par jour maximum</strong>, espacés d'un délai de sécurité de <strong>8 heures</strong> entre deux envois.</p>
 
           <h4>3. Offre découverte et abonnement Famille</h4>
           <p>Le service bénéficie d'une <strong>offre gratuite d'1 mois</strong>. À l'issue de cette période d'essai, le service est payant dès le 1er membre au tarif de <strong>6 € TTC / mois</strong> pour un cercle familial allant jusqu'à <strong>4 membres maximum</strong>. Au-delà de 4 membres, la souscription d'un abonnement supplémentaire est requise.</p>
@@ -618,7 +571,7 @@
         title: 'Politique de confidentialité (RGPD)',
         html: `
           <h4>1. Données collectées</h4>
-          <p>Petit Coucou applique le principe de minimisation des données : seuls les prénoms des membres du foyer, l'horodatage des Petits Coucous et le message du jour sont enregistrés pour faire fonctionner le service.</p>
+          <p>Petit Coucou applique le principe de minimisation des données : seuls les prénoms des membres du foyer et l'horodatage des Petits Coucous sont enregistrés pour faire fonctionner le service.</p>
 
           <h4>2. Durée de conservation</h4>
           <p>L'historique des Petits Coucous affiché dans l'Espace Famille est automatiquement limité aux <strong>7 derniers jours</strong>. Les données du foyer sont conservées uniquement pendant la durée active du compte.</p>
@@ -651,19 +604,11 @@
       procheCounterPill: document.getElementById('procheCounterPill'),
       sendCoucouBtn: document.getElementById('sendCoucouBtn'),
       procheCooldown: document.getElementById('procheCooldown'),
-      procheNoteAuthor: document.getElementById('procheNoteAuthor'),
-      procheNoteText: document.getElementById('procheNoteText'),
-      markReadBtn: document.getElementById('markReadBtn'),
       familleCounterPill: document.getElementById('familleCounterPill'),
       familleTodayBanner: document.getElementById('familleTodayBanner'),
       familleCooldownInfo: document.getElementById('familleCooldownInfo'),
       historyCountLabel: document.getElementById('historyCountLabel'),
       historyList: document.getElementById('historyList'),
-      lovedOneSpan: document.getElementById('lovedOneSpan'),
-      noteReadStatus: document.getElementById('noteReadStatus'),
-      authorSelect: document.getElementById('authorSelect'),
-      noteInput: document.getElementById('noteInput'),
-      saveNoteBtn: document.getElementById('saveNoteBtn'),
       membersCounterPill: document.getElementById('membersCounterPill'),
       memberList: document.getElementById('memberList'),
       newMemberInput: document.getElementById('newMemberInput'),
@@ -828,27 +773,16 @@
 
       if (todayCount >= maxPerDay) {
         el.sendCoucouBtn.disabled = true;
-        el.sendCoucouBtn.textContent = 'PETITS COUCOUS ENVOYÉS ✓';
+        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">✓</span><span>PETITS COUCOUS<br>ENVOYÉS</span>';
         el.procheCooldown.textContent = `Les ${maxPerDay} Petits Coucous du jour ont bien été envoyés.`;
       } else if (msRemaining > 0) {
         el.sendCoucouBtn.disabled = true;
-        el.sendCoucouBtn.textContent = 'PETIT COUCOU ENVOYÉ ✓';
+        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">✓</span><span>PETIT COUCOU<br>ENVOYÉ</span>';
         el.procheCooldown.textContent = `Prochain envoi possible dans ${formatRemaining(msRemaining)} (délai de ${COOLDOWN_HOURS} h).`;
       } else {
         el.sendCoucouBtn.disabled = false;
-        el.sendCoucouBtn.textContent = 'ENVOYER MON PETIT COUCOU';
+        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">👋</span><span>ENVOYER MON<br>PETIT COUCOU</span>';
         el.procheCooldown.textContent = '';
-      }
-
-      el.procheNoteAuthor.textContent = `Message de ${h.daily_note_author || 'Frédéric'}`;
-      el.procheNoteText.textContent = h.daily_note_text || '';
-
-      if (h.daily_note_read_at) {
-        el.markReadBtn.disabled = true;
-        el.markReadBtn.textContent = `Message lu ✓ (${h.daily_note_read_at})`;
-      } else {
-        el.markReadBtn.disabled = false;
-        el.markReadBtn.textContent = "J'ai lu le message ✓";
       }
 
       // Espace Famille — Suivi du jour
@@ -899,26 +833,6 @@
         });
       }
 
-      // Message du jour
-      el.lovedOneSpan.textContent = h.loved_one_name;
-      el.noteReadStatus.textContent = h.daily_note_read_at
-        ? `Statut : Lu par ${h.loved_one_name} (${h.daily_note_read_at}) ✓`
-        : `Statut : Envoyé par ${h.daily_note_author || 'Frédéric'} • Non lu pour le moment`;
-
-      const previousSelection = el.authorSelect.value;
-      el.authorSelect.innerHTML = '';
-      state.members.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.name;
-        opt.textContent = m.name;
-        el.authorSelect.appendChild(opt);
-      });
-      if (previousSelection && state.members.some(m => m.name === previousSelection)) {
-        el.authorSelect.value = previousSelection;
-      } else if (h.daily_note_author) {
-        el.authorSelect.value = h.daily_note_author;
-      }
-
       // Membres & Abonnement
       const memberCount = state.members.length;
       el.membersCounterPill.textContent = `${memberCount}/${MAX_MEMBERS_PER_PLAN}`;
@@ -966,7 +880,7 @@
 
     async function sendPetitCoucou() {
       el.sendCoucouBtn.disabled = true;
-      el.sendCoucouBtn.textContent = 'ENVOI EN COURS...';
+      el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">⏳</span><span>ENVOI EN COURS...</span>';
       clearError();
 
       const { error } = await db
@@ -976,61 +890,10 @@
       if (error) {
         showError('envoi Petit Coucou', error);
         el.sendCoucouBtn.disabled = false;
-        el.sendCoucouBtn.textContent = 'ENVOYER MON PETIT COUCOU';
+        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">👋</span><span>ENVOYER MON<br>PETIT COUCOU</span>';
         return;
       }
 
-      await loadAllData();
-    }
-
-    async function markNoteAsRead() {
-      el.markReadBtn.disabled = true;
-      clearError();
-
-      const stamp = `aujourd'hui à ${formatTimeOnly(new Date().toISOString())}`;
-      const { error } = await db
-        .from('household_state')
-        .update({
-          daily_note_read_at: stamp,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', HOUSEHOLD_ID);
-
-      if (error) {
-        showError('accusé de lecture', error);
-        el.markReadBtn.disabled = false;
-        return;
-      }
-
-      await loadAllData();
-    }
-
-    async function saveDailyNote() {
-      const text = el.noteInput.value.trim();
-      const author = el.authorSelect.value || 'Frédéric';
-      if (!text) return;
-
-      el.saveNoteBtn.disabled = true;
-      clearError();
-
-      const { error } = await db
-        .from('household_state')
-        .update({
-          daily_note_author: author,
-          daily_note_text: text,
-          daily_note_read_at: null,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', HOUSEHOLD_ID);
-
-      el.saveNoteBtn.disabled = false;
-
-      if (error) {
-        showError('enregistrement message', error);
-        return;
-      }
-
-      el.noteInput.value = '';
       await loadAllData();
     }
 
@@ -1120,8 +983,6 @@
     });
 
     el.sendCoucouBtn.addEventListener('click', sendPetitCoucou);
-    el.markReadBtn.addEventListener('click', markNoteAsRead);
-    el.saveNoteBtn.addEventListener('click', saveDailyNote);
     el.addMemberBtn.addEventListener('click', addMember);
     el.togglePlanBtn.addEventListener('click', toggleSubscription);
 
