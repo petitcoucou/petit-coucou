@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Petit Coucou" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Petit Coucou — Le lien quotidien en famille</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -265,8 +270,8 @@
     }
 
     .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      padding: 8px 12px;
+      font-size: 0.84rem;
     }
 
     .btn-row {
@@ -332,6 +337,21 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .notif-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notif-box.active {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
     }
 
     .status-banner {
@@ -521,7 +541,7 @@
         <h1 class="hero-title">Un simple clic par jour pour rassurer toute la famille ☀️</h1>
         <ul class="feature-list">
           <li>👋 <strong>Ultra simple pour votre proche :</strong> 1 gros bouton, aucun mot de passe à retenir.</li>
-          <li>🕒 <strong>Rythme serein :</strong> jusqu'à 2 Petits Coucous par jour (espacés de 8 h), visibles pendant 7 jours.</li>
+          <li>🔔 <strong>Notifications téléphone instantanées :</strong> alerte directe sur Android et iPhone à chaque coucou.</li>
           <li>💛 <strong>1 mois offert :</strong> puis 6 €/mois dès le 1er membre jusqu'à 4 membres maximum.</li>
         </ul>
 
@@ -532,7 +552,6 @@
           <button id="authTabLogin" class="tab-btn" type="button">Se connecter</button>
         </div>
 
-        <!-- Formulaire Inscription -->
         <form id="signupForm" style="display:flex; flex-direction:column; gap:12px;">
           <div class="field-group">
             <label for="signupOwnerName">Votre prénom</label>
@@ -543,7 +562,7 @@
             <input id="signupLovedOneName" type="text" placeholder="Ex. Mamie Jeanne, Papa..." maxlength="40" required />
           </div>
           <div class="field-group">
-            <label for="signupEmail">Votre adresse e-mail</label>
+            <label for="signupEmail">Votre adresse e-mail (inscription &amp; facturation)</label>
             <input id="signupEmail" type="email" placeholder="vous@exemple.fr" required />
           </div>
           <div class="field-group">
@@ -561,7 +580,6 @@
           </button>
         </form>
 
-        <!-- Formulaire Connexion -->
         <form id="loginForm" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
           <div class="field-group">
             <label for="loginEmail">Adresse e-mail</label>
@@ -578,7 +596,7 @@
       </div>
     </section>
 
-    <!-- 2. VUE ESPACE PROCHE (ACCÈS DIRECT VIA ?proche=...) -->
+    <!-- 2. VUE ESPACE PROCHE -->
     <section id="viewProche" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
       <div class="card proche-card">
         <div style="text-align:center;">
@@ -601,7 +619,7 @@
       </button>
     </section>
 
-    <!-- 3. VUE ESPACE FAMILLE (CONNECTÉ) -->
+    <!-- 3. VUE ESPACE FAMILLE -->
     <section id="viewFamille" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
       <!-- Lien à installer sur le téléphone du proche -->
       <div class="proche-share-box">
@@ -615,6 +633,22 @@
           <button id="copyProcheLinkBtn" class="btn btn-primary btn-sm" type="button">Copier le lien Proche</button>
           <a id="openProcheLinkBtn" class="btn btn-outline btn-sm" href="#" style="text-align:center; text-decoration:none;">Tester l'Espace Proche</a>
         </div>
+      </div>
+
+      <!-- Notifications système téléphone (Android & iPhone/iPad) -->
+      <div id="notifCardBox" class="notif-box">
+        <div id="notifTitle" style="font-weight:800; font-size:0.98rem; color:#854d0e;">
+          🔔 Alertes sur ce téléphone (Android &amp; iPhone)
+        </div>
+        <p id="notifStatusText" class="subtitle" style="color:#713f12;">
+          Activez les notifications système pour recevoir une bannière dès que votre proche appuie sur son bouton :
+        </p>
+        <button id="enablePushBtn" class="btn btn-primary btn-sm" type="button">
+          Activer les alertes sur ce téléphone
+        </button>
+        <button id="testPushBtn" class="btn btn-outline btn-sm hidden" type="button">
+          Envoyer une notification test
+        </button>
       </div>
 
       <!-- Suivi du jour -->
@@ -671,7 +705,6 @@
       </div>
     </section>
 
-    <!-- Mentions légales & informations réglementaires (visibles sur Accueil et Espace Famille) -->
     <footer id="legalFooter" class="legal-footer hidden">
       <p class="legal-warning">
         <strong>Information importante :</strong> Petit Coucou est un service de lien familial bienveillant. Il ne constitue ni un dispositif médical, ni un service de téléassistance ou d'alerte d'urgence. En cas d'urgence vitale ou médicale, composez immédiatement le <strong>15 (SAMU)</strong> ou le <strong>112</strong>.
@@ -689,7 +722,6 @@
     <div id="syncFooter" class="sync-footer"></div>
   </main>
 
-  <!-- Modale Mentions légales / CGU-CGV / RGPD -->
   <div id="legalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
     <div class="modal-card">
       <div class="modal-header">
@@ -703,6 +735,7 @@
   <script>
     const SUPABASE_URL = 'https://jwwrdtccnvuihznkwgeb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_2PhvE0VKxIWxN1uLRqwaQQ_-Q8zuXjE';
+    const VAPID_PUBLIC_KEY = 'BAuYYxvkP-Vwqw4MPoc2zUgJqRURn_9De60lMux55Ypv4SPqo0Aly4VdLUM_eleqpiJL8og7CII-CLDwadR_zWY';
     const COOLDOWN_HOURS = 8;
     const MAX_MEMBERS_PER_PLAN = 4;
 
@@ -731,11 +764,11 @@
           <h4>1. Objet</h4>
           <p>Les présentes conditions encadrent l'utilisation de l'application Petit Coucou permettant à un proche d'envoyer un signal de bien-être quotidien à son cercle familial.</p>
 
-          <h4>2. Fonctionnement des Petits Coucous</h4>
-          <p>Chaque foyer dispose de <strong>2 Petits Coucous par jour maximum</strong>, espacés d'un délai de sécurité de <strong>8 heures</strong> entre deux envois.</p>
+          <h4>2. Fonctionnement et notifications</h4>
+          <p>Chaque foyer dispose de <strong>2 Petits Coucous par jour maximum</strong>, espacés d'un délai de sécurité de <strong>8 heures</strong> entre deux envois. Les membres activant les notifications système sur leur appareil (Android, iPhone/iPad, ordinateur) reçoivent une alerte directe lors de chaque envoi.</p>
 
           <h4>3. Offre découverte et abonnement Famille</h4>
-          <p>Le service bénéficie d'une <strong>offre gratuite d'1 mois</strong>. À l'issue de cette période d'essai, le service est payant dès le 1er membre au tarif de <strong>6 € TTC / mois</strong> pour un cercle familial allant jusqu'à <strong>4 membres maximum</strong>. Au-delà de 4 membres, la souscription d'un abonnement supplémentaire est requise.</p>
+          <p>Le service bénéficie d'une <strong>offre gratuite d'1 mois</strong>. À l'issue de cette période d'essai, le service est payant dès le 1er membre au tarif de <strong>6 € TTC / mois</strong> pour un cercle familial allant jusqu'à <strong>4 membres maximum</strong>. Au-delà de 4 membres, la souscription d'un abonnement supplémentaire est requise. Les justificatifs de facturation mensuels sont envoyés par e-mail.</p>
 
           <h4>4. Résiliation et responsabilité</h4>
           <p>L'abonnement est sans engagement et résiliable à tout moment avant le renouvellement mensuel. L'éditeur met tout en œuvre pour assurer la disponibilité du service mais ne saurait être tenu responsable en cas d'indisponibilité temporaire du réseau internet ou mobile de l'utilisateur.</p>
@@ -745,7 +778,7 @@
         title: 'Politique de confidentialité (RGPD)',
         html: `
           <h4>1. Données collectées</h4>
-          <p>Petit Coucou applique le principe de minimisation des données : seuls l'adresse e-mail du titulaire, les prénoms des membres du foyer et l'horodatage des Petits Coucous sont enregistrés pour faire fonctionner le service.</p>
+          <p>Petit Coucou applique le principe de minimisation des données : seuls l'adresse e-mail du titulaire (pour la gestion du compte et la facturation mensuelle), les prénoms des membres du foyer, les identifiants techniques de notification push et l'horodatage des Petits Coucous sont enregistrés.</p>
 
           <h4>2. Durée de conservation</h4>
           <p>L'historique des Petits Coucous affiché dans l'Espace Famille est automatiquement limité aux <strong>7 derniers jours</strong>. Les données du foyer sont conservées uniquement pendant la durée active du compte.</p>
@@ -770,7 +803,8 @@
       household: null,
       weekCheckIns: [],
       members: [],
-      procheData: null
+      procheData: null,
+      pollTimer: null
     };
 
     const el = {
@@ -805,6 +839,11 @@
       shareLovedOneName2: document.getElementById('shareLovedOneName2'),
       copyProcheLinkBtn: document.getElementById('copyProcheLinkBtn'),
       openProcheLinkBtn: document.getElementById('openProcheLinkBtn'),
+      notifCardBox: document.getElementById('notifCardBox'),
+      notifTitle: document.getElementById('notifTitle'),
+      notifStatusText: document.getElementById('notifStatusText'),
+      enablePushBtn: document.getElementById('enablePushBtn'),
+      testPushBtn: document.getElementById('testPushBtn'),
       refreshBtn: document.getElementById('refreshBtn'),
       familleCounterPill: document.getElementById('familleCounterPill'),
       familleTodayBanner: document.getElementById('familleTodayBanner'),
@@ -900,6 +939,137 @@
       return `${minutes} min`;
     }
 
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    function setPushActiveUI() {
+      el.notifCardBox.classList.add('active');
+      el.notifTitle.style.color = '#166534';
+      el.notifTitle.textContent = '🔔 Notifications système actives ✓';
+      el.notifStatusText.style.color = '#166534';
+      el.notifStatusText.textContent = 'Cet appareil recevra automatiquement une alerte à chaque Petit Coucou.';
+      el.enablePushBtn.textContent = 'Alertes actives sur ce téléphone ✓';
+      el.testPushBtn.classList.remove('hidden');
+    }
+
+    async function updatePushUIState() {
+      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        if (isIOS && !isStandalone) {
+          el.notifStatusText.innerHTML = 'Sur iPhone / iPad : appuyez d’abord sur <strong>Partager</strong> (carré avec flèche) puis <strong>« Sur l’écran d’accueil »</strong>, ouvrez l’icône <strong>Petit Coucou</strong> et activez les alertes.';
+          el.enablePushBtn.textContent = 'Mode d’emploi iPhone / iPad';
+        } else {
+          el.notifStatusText.textContent = 'Ce navigateur ne prend pas en charge les notifications système. Ouvrez Petit Coucou dans Chrome (Android) ou sur l’écran d’accueil (iPhone).';
+          el.enablePushBtn.disabled = true;
+        }
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        const reg = await navigator.serviceWorker.ready;
+        const existingSub = await reg.pushManager.getSubscription();
+        if (existingSub) {
+          setPushActiveUI();
+        }
+      }
+    }
+
+    async function enablePhoneNotifications() {
+      clearAlert();
+      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (isIOS && !isStandalone) {
+        showAlert("Sur iPhone / iPad : 1) Appuyez sur Partager en bas de Safari. 2) Choisissez « Sur l'écran d'accueil ». 3) Ouvrez l'icône Petit Coucou sur votre écran puis appuyez ici pour activer les alertes.", true);
+        return;
+      }
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        showAlert("Ce navigateur ne prend pas en charge les notifications système.");
+        return;
+      }
+
+      el.enablePushBtn.disabled = true;
+      el.enablePushBtn.textContent = "Activation en cours...";
+
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          showAlert("Autorisation refusée. Activez les notifications pour Petit Coucou dans les réglages de votre téléphone.");
+          el.enablePushBtn.disabled = false;
+          el.enablePushBtn.textContent = "Activer les alertes sur ce téléphone";
+          return;
+        }
+
+        const reg = await navigator.serviceWorker.register('./sw.js');
+        await navigator.serviceWorker.ready;
+
+        const subscription = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+
+        const subJson = subscription.toJSON();
+        const { error } = await db
+          .from('push_subscriptions')
+          .upsert({
+            household_id: state.household.id,
+            user_id: state.user.id,
+            endpoint: subJson.endpoint,
+            p256dh: subJson.keys.p256dh,
+            auth: subJson.keys.auth
+          }, { onConflict: 'endpoint' });
+
+        if (error) {
+          showAlert(`Enregistrement impossible : ${error.message}`);
+          el.enablePushBtn.disabled = false;
+          el.enablePushBtn.textContent = "Activer les alertes sur ce téléphone";
+          return;
+        }
+
+        el.enablePushBtn.disabled = false;
+        setPushActiveUI();
+      } catch (err) {
+        showAlert(`Erreur notification : ${err.message || err}`);
+        el.enablePushBtn.disabled = false;
+        el.enablePushBtn.textContent = "Activer les alertes sur ce téléphone";
+      }
+    }
+
+    async function sendTestPush() {
+      clearAlert();
+      el.testPushBtn.disabled = true;
+      el.testPushBtn.textContent = 'Envoi du test...';
+
+      const { data, error } = await db.functions.invoke('notify-coucou', {
+        body: { test_user_id: state.user.id }
+      });
+
+      el.testPushBtn.disabled = false;
+      el.testPushBtn.textContent = 'Envoyer une notification test';
+
+      if (error) {
+        showAlert(`Erreur test notification : ${error.message}`);
+        return;
+      }
+
+      if (data && data.sent > 0) {
+        showAlert('Notification test envoyée ! Regardez la bannière en haut de votre écran.', true);
+      } else {
+        showAlert("Aucun appareil enregistré. Appuyez d'abord sur « Activer les alertes sur ce téléphone ».");
+      }
+    }
+
     function showOnlyView(viewName) {
       el.viewAuth.classList.add('hidden');
       el.viewProche.classList.add('hidden');
@@ -923,7 +1093,7 @@
       }
     }
 
-    // --- MODE 1 : ESPACE PROCHE (VIA ?proche=TOKEN) ---
+    // --- MODE 1 : ESPACE PROCHE ---
     async function initProcheView() {
       showOnlyView('proche');
       clearAlert();
@@ -1006,7 +1176,7 @@
       el.syncFooter.textContent = `Petit Coucou envoyé à ${formatTimeOnly(new Date().toISOString())}`;
     }
 
-    // --- MODE 2 : AUTHENTIFICATION / INVITATION ---
+    // --- MODE 2 : AUTHENTIFICATION ---
     async function initAuthView() {
       showOnlyView('auth');
 
@@ -1087,7 +1257,7 @@
       await ensureHouseholdAndLoad(data.user);
     }
 
-    // --- MODE 3 : ESPACE FAMILLE CONNECTÉ ---
+    // --- MODE 3 : ESPACE FAMILLE ---
     async function ensureHouseholdAndLoad(user) {
       state.user = user;
       clearAlert();
@@ -1135,7 +1305,6 @@
         }
 
         localStorage.removeItem('pc_pending_profile');
-
         const res = await db.from('households').select('*').limit(1);
         households = res.data || [];
       } else if (INVITE_TOKEN) {
@@ -1150,6 +1319,11 @@
 
       state.household = households[0];
       await loadFamilleData();
+      await updatePushUIState();
+
+      if (!state.pollTimer) {
+        state.pollTimer = setInterval(loadFamilleData, 30000);
+      }
     }
 
     async function loadFamilleData() {
@@ -1171,14 +1345,7 @@
           .order('id', { ascending: true })
       ]);
 
-      if (ciErr) {
-        showAlert(`Erreur chargement historique : ${ciErr.message}`);
-        return;
-      }
-      if (mErr) {
-        showAlert(`Erreur chargement membres : ${mErr.message}`);
-        return;
-      }
+      if (ciErr || mErr) return;
 
       state.weekCheckIns = checkIns || [];
       state.members = members || [];
@@ -1234,7 +1401,6 @@
         el.familleCooldownInfo.textContent = `Prochain Petit Coucou disponible immédiatement (espacement de ${COOLDOWN_HOURS} h).`;
       }
 
-      // Historique 7 jours
       const totalWeek = state.weekCheckIns.length;
       el.historyCountLabel.textContent = `${totalWeek} ${totalWeek > 1 ? 'envois' : 'envoi'}`;
       el.historyList.innerHTML = '';
@@ -1259,7 +1425,6 @@
         });
       }
 
-      // Membres
       const memberCount = state.members.length;
       el.membersCounterPill.textContent = `${memberCount}/${MAX_MEMBERS_PER_PLAN}`;
       el.memberList.innerHTML = '';
@@ -1294,7 +1459,6 @@
         el.memberLimitMsg.textContent = '';
       }
 
-      // Statut essai gratuit 1 mois / abonnement
       const msTrialLeft = new Date(h.trial_ends_at).getTime() - Date.now();
       const daysTrialLeft = Math.max(0, Math.ceil(msTrialLeft / (24 * 60 * 60 * 1000)));
 
@@ -1398,6 +1562,8 @@
     el.backToFamilleBtn.addEventListener('click', () => {
       window.location.href = getBaseUrl();
     });
+    el.enablePushBtn.addEventListener('click', enablePhoneNotifications);
+    el.testPushBtn.addEventListener('click', sendTestPush);
     el.refreshBtn.addEventListener('click', loadFamilleData);
     el.addMemberBtn.addEventListener('click', addMember);
     el.togglePlanBtn.addEventListener('click', toggleSubscription);
@@ -1415,6 +1581,7 @@
     });
 
     el.logoutBtn.addEventListener('click', async () => {
+      if (state.pollTimer) clearInterval(state.pollTimer);
       await db.auth.signOut();
       state.user = null;
       state.household = null;
@@ -1429,8 +1596,11 @@
       if (e.target === el.legalModal) closeLegalModal();
     });
 
-    // Démarrage
     window.addEventListener('DOMContentLoaded', async () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
       if (PROCHE_TOKEN) {
         await initProcheView();
         return;
