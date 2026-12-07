@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Petit Coucou — Le lien quotidien en famille</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -32,7 +32,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px;
+      padding: max(16px, env(safe-area-inset-top)) 16px 24px;
       display: flex;
       justify-content: center;
     }
@@ -579,20 +579,26 @@
     </section>
 
     <!-- 2. VUE ESPACE PROCHE (ACCÈS DIRECT VIA ?proche=...) -->
-    <section id="viewProche" class="card proche-card hidden">
-      <div style="text-align:center;">
-        <h1 id="procheGreeting" class="section-title" style="font-size:1.5rem;">Bonjour ☀️</h1>
-        <p class="subtitle" style="margin-top:6px; font-size:0.95rem;">Un simple appui rassure toute la famille.</p>
+    <section id="viewProche" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card proche-card">
+        <div style="text-align:center;">
+          <h1 id="procheGreeting" class="section-title" style="font-size:1.5rem;">Bonjour ☀️</h1>
+          <p class="subtitle" style="margin-top:6px; font-size:0.95rem;">Un simple appui rassure toute la famille.</p>
+        </div>
+
+        <span id="procheCounterPill" class="pill">Chargement...</span>
+
+        <button id="sendCoucouBtn" class="big-btn" type="button" disabled>
+          <span class="big-btn-icon">👋</span>
+          <span>ENVOYER MON<br>PETIT COUCOU</span>
+        </button>
+
+        <p id="procheCooldown" class="cooldown-text"></p>
       </div>
 
-      <span id="procheCounterPill" class="pill">Chargement...</span>
-
-      <button id="sendCoucouBtn" class="big-btn" type="button" disabled>
-        <span class="big-btn-icon">👋</span>
-        <span>ENVOYER MON<br>PETIT COUCOU</span>
+      <button id="backToFamilleBtn" class="btn btn-outline hidden" type="button" style="width:100%;">
+        ← Retourner sur mon Espace Famille
       </button>
-
-      <p id="procheCooldown" class="cooldown-text"></p>
     </section>
 
     <!-- 3. VUE ESPACE FAMILLE (CONNECTÉ) -->
@@ -607,7 +613,7 @@
         </p>
         <div class="btn-row">
           <button id="copyProcheLinkBtn" class="btn btn-primary btn-sm" type="button">Copier le lien Proche</button>
-          <a id="openProcheLinkBtn" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener" style="text-align:center; text-decoration:none;">Tester l'Espace Proche</a>
+          <a id="openProcheLinkBtn" class="btn btn-outline btn-sm" href="#" style="text-align:center; text-decoration:none;">Tester l'Espace Proche</a>
         </div>
       </div>
 
@@ -756,6 +762,7 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const params = new URLSearchParams(window.location.search);
     const PROCHE_TOKEN = params.get('proche');
+    const IS_TEST_MODE = params.get('test') === '1';
     const INVITE_TOKEN = params.get('rejoindre');
 
     let state = {
@@ -793,6 +800,7 @@
       procheCounterPill: document.getElementById('procheCounterPill'),
       sendCoucouBtn: document.getElementById('sendCoucouBtn'),
       procheCooldown: document.getElementById('procheCooldown'),
+      backToFamilleBtn: document.getElementById('backToFamilleBtn'),
       shareLovedOneName: document.getElementById('shareLovedOneName'),
       shareLovedOneName2: document.getElementById('shareLovedOneName2'),
       copyProcheLinkBtn: document.getElementById('copyProcheLinkBtn'),
@@ -919,6 +927,11 @@
     async function initProcheView() {
       showOnlyView('proche');
       clearAlert();
+
+      const { data: { session } } = await db.auth.getSession();
+      if (IS_TEST_MODE || (session && session.user)) {
+        el.backToFamilleBtn.classList.remove('hidden');
+      }
 
       const { data, error } = await db.rpc('get_proche_state', { p_token: PROCHE_TOKEN });
       if (error) {
@@ -1126,7 +1139,6 @@
         const res = await db.from('households').select('*').limit(1);
         households = res.data || [];
       } else if (INVITE_TOKEN) {
-        // Si déjà connecté et ouvre un lien d'invitation
         const memberName = user.email.split('@')[0];
         await db.rpc('join_household_by_invite', {
           p_invite_token: INVITE_TOKEN,
@@ -1182,7 +1194,7 @@
       const procheUrl = `${getBaseUrl()}?proche=${h.proche_token}`;
       el.shareLovedOneName.textContent = h.loved_one_name;
       el.shareLovedOneName2.textContent = h.loved_one_name;
-      el.openProcheLinkBtn.href = procheUrl;
+      el.openProcheLinkBtn.href = `${procheUrl}&test=1`;
 
       const maxPerDay = Number(h.max_per_day) || 2;
       const todayCheckIns = state.weekCheckIns.filter(c => isSameLocalDay(c.created_at));
@@ -1383,6 +1395,9 @@
     el.signupForm.addEventListener('submit', handleSignup);
     el.loginForm.addEventListener('submit', handleLogin);
     el.sendCoucouBtn.addEventListener('click', handleSendProcheCoucou);
+    el.backToFamilleBtn.addEventListener('click', () => {
+      window.location.href = getBaseUrl();
+    });
     el.refreshBtn.addEventListener('click', loadFamilleData);
     el.addMemberBtn.addEventListener('click', addMember);
     el.togglePlanBtn.addEventListener('click', toggleSubscription);
