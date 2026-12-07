@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Petit Coucou — Mamie Jeanne</title>
+  <title>Petit Coucou — Le lien quotidien en famille</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -47,15 +47,21 @@
     }
 
     .header {
-      text-align: center;
-      padding: 8px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+    }
+
+    .header.centered {
+      justify-content: center;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
       font-weight: 800;
       color: var(--primary);
     }
@@ -73,33 +79,6 @@
       box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
     }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 14px;
-      gap: 4px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 12px 8px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .tab-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    }
-
     .alert-box {
       display: none;
       background: var(--danger-bg);
@@ -110,6 +89,12 @@
       font-size: 0.88rem;
       line-height: 1.4;
       font-weight: 600;
+    }
+
+    .alert-box.info {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border-color: #bfdbfe;
     }
 
     .alert-box.show {
@@ -128,8 +113,56 @@
     }
 
     .proche-card {
-      padding: 26px 20px;
+      padding: 28px 20px;
       gap: 20px;
+    }
+
+    .hero-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
     .section-title {
@@ -149,7 +182,7 @@
       align-self: center;
       padding: 7px 16px;
       border-radius: 999px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       background: #eff6ff;
       color: var(--primary);
@@ -162,7 +195,7 @@
 
     .big-btn {
       width: 100%;
-      min-height: 210px;
+      min-height: 220px;
       border: none;
       border-radius: 28px;
       padding: 40px 24px;
@@ -183,7 +216,7 @@
     }
 
     .big-btn-icon {
-      font-size: 2.6rem;
+      font-size: 2.7rem;
       line-height: 1;
     }
 
@@ -231,6 +264,76 @@
       border: 1px solid var(--border);
     }
 
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .checkbox-row input {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+    }
+
+    .inline-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .proche-share-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .status-banner {
       padding: 14px;
       border-radius: 14px;
@@ -262,16 +365,6 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       font-size: 0.9rem;
-    }
-
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 0.95rem;
-      background: #ffffff;
-      color: var(--text);
     }
 
     .inline-form {
@@ -328,10 +421,6 @@
       cursor: pointer;
     }
 
-    .legal-link-btn:active {
-      background: #eff6ff;
-    }
-
     .hidden {
       display: none !important;
     }
@@ -342,7 +431,6 @@
       color: var(--muted);
     }
 
-    /* Fenêtre modale légale */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -417,24 +505,83 @@
 </head>
 <body>
   <main class="app">
-    <header class="header">
+    <header id="appHeader" class="header centered">
       <div class="brand">
         <span class="brand-badge">👋</span>
         <span>Petit Coucou</span>
       </div>
+      <button id="logoutBtn" class="btn btn-outline btn-sm hidden" type="button">Déconnexion</button>
     </header>
 
-    <div id="errorBox" class="alert-box"></div>
+    <div id="alertBox" class="alert-box"></div>
 
-    <nav class="tabs" aria-label="Navigation">
-      <button id="tabProche" class="tab-btn active" type="button">Espace Proche</button>
-      <button id="tabFamille" class="tab-btn" type="button">Espace Famille</button>
-    </nav>
+    <!-- 1. VUE ACCUEIL / INSCRIPTION / CONNEXION -->
+    <section id="viewAuth" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="card">
+        <h1 class="hero-title">Un simple clic par jour pour rassurer toute la famille ☀️</h1>
+        <ul class="feature-list">
+          <li>👋 <strong>Ultra simple pour votre proche :</strong> 1 gros bouton, aucun mot de passe à retenir.</li>
+          <li>🕒 <strong>Rythme serein :</strong> jusqu'à 2 Petits Coucous par jour (espacés de 8 h), visibles pendant 7 jours.</li>
+          <li>💛 <strong>1 mois offert :</strong> puis 6 €/mois dès le 1er membre jusqu'à 4 membres maximum.</li>
+        </ul>
 
-    <!-- ESPACE PROCHE -->
-    <section id="viewProche" class="card proche-card">
+        <div id="inviteBanner" class="alert-box info"></div>
+
+        <div class="tabs">
+          <button id="authTabSignup" class="tab-btn active" type="button">Créer mon espace</button>
+          <button id="authTabLogin" class="tab-btn" type="button">Se connecter</button>
+        </div>
+
+        <!-- Formulaire Inscription -->
+        <form id="signupForm" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="field-group">
+            <label for="signupOwnerName">Votre prénom</label>
+            <input id="signupOwnerName" type="text" placeholder="Ex. Frédéric" maxlength="40" required />
+          </div>
+          <div id="lovedOneFieldGroup" class="field-group">
+            <label for="signupLovedOneName">Prénom de votre proche à rassurer</label>
+            <input id="signupLovedOneName" type="text" placeholder="Ex. Mamie Jeanne, Papa..." maxlength="40" required />
+          </div>
+          <div class="field-group">
+            <label for="signupEmail">Votre adresse e-mail</label>
+            <input id="signupEmail" type="email" placeholder="vous@exemple.fr" required />
+          </div>
+          <div class="field-group">
+            <label for="signupPassword">Mot de passe (6 caractères minimum)</label>
+            <input id="signupPassword" type="password" minlength="6" placeholder="••••••••" required />
+          </div>
+          <label class="checkbox-row">
+            <input id="acceptLegalCheck" type="checkbox" required />
+            <span>
+              J'accepte les <button type="button" class="inline-link" data-legal="cgu">CGU &amp; CGV</button> et la <button type="button" class="inline-link" data-legal="rgpd">politique de confidentialité</button>.
+            </span>
+          </label>
+          <button id="signupSubmitBtn" class="btn btn-primary" type="submit">
+            Démarrer mon mois gratuit
+          </button>
+        </form>
+
+        <!-- Formulaire Connexion -->
+        <form id="loginForm" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="field-group">
+            <label for="loginEmail">Adresse e-mail</label>
+            <input id="loginEmail" type="email" placeholder="vous@exemple.fr" required />
+          </div>
+          <div class="field-group">
+            <label for="loginPassword">Mot de passe</label>
+            <input id="loginPassword" type="password" placeholder="••••••••" required />
+          </div>
+          <button id="loginSubmitBtn" class="btn btn-primary" type="submit">
+            Accéder à mon Espace Famille
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. VUE ESPACE PROCHE (ACCÈS DIRECT VIA ?proche=...) -->
+    <section id="viewProche" class="card proche-card hidden">
       <div style="text-align:center;">
-        <h1 id="procheGreeting" class="section-title" style="font-size:1.45rem;">Bonjour Mamie Jeanne ☀️</h1>
+        <h1 id="procheGreeting" class="section-title" style="font-size:1.5rem;">Bonjour ☀️</h1>
         <p class="subtitle" style="margin-top:6px; font-size:0.95rem;">Un simple appui rassure toute la famille.</p>
       </div>
 
@@ -448,13 +595,30 @@
       <p id="procheCooldown" class="cooldown-text"></p>
     </section>
 
-    <!-- ESPACE FAMILLE -->
+    <!-- 3. VUE ESPACE FAMILLE (CONNECTÉ) -->
     <section id="viewFamille" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <!-- Lien à installer sur le téléphone du proche -->
+      <div class="proche-share-box">
+        <div style="font-weight:800; font-size:0.98rem; color:var(--primary-dark);">
+          📱 Lien privé pour <span id="shareLovedOneName">votre proche</span>
+        </div>
+        <p class="subtitle" style="color:#334155;">
+          Ouvrez ce lien sur le téléphone ou la tablette de <strong id="shareLovedOneName2">votre proche</strong> (aucun mot de passe requis) et ajoutez-le sur son écran d'accueil.
+        </p>
+        <div class="btn-row">
+          <button id="copyProcheLinkBtn" class="btn btn-primary btn-sm" type="button">Copier le lien Proche</button>
+          <a id="openProcheLinkBtn" class="btn btn-outline btn-sm" href="#" target="_blank" rel="noopener" style="text-align:center; text-decoration:none;">Tester l'Espace Proche</a>
+        </div>
+      </div>
+
       <!-- Suivi du jour -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 class="section-title">Suivi d'aujourd'hui</h2>
-          <span id="familleCounterPill" class="pill">0/2</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="familleCounterPill" class="pill">0/2</span>
+            <button id="refreshBtn" class="btn btn-outline btn-sm" type="button" title="Actualiser">↻</button>
+          </div>
         </div>
         <div id="familleTodayBanner" class="status-banner">Chargement...</div>
         <p id="familleCooldownInfo" class="subtitle"></p>
@@ -482,10 +646,15 @@
           <input id="newMemberInput" type="text" placeholder="Prénom d'un proche (ex. Claire)" maxlength="40" />
           <button id="addMemberBtn" class="btn btn-primary" type="button">Ajouter</button>
         </div>
+
+        <button id="copyInviteLinkBtn" class="btn btn-outline btn-sm" type="button">
+          🔗 Copier le lien d'invitation pour un membre (max 4)
+        </button>
+
         <p id="memberLimitMsg" class="subtitle" style="color:var(--danger); font-weight:600;"></p>
 
         <div class="plan-box">
-          <div style="font-weight:800; font-size:0.95rem;">
+          <div id="trialStatusTitle" style="font-weight:800; font-size:0.95rem;">
             Offre gratuite : 1 mois — puis payante dès le 1er membre
           </div>
           <p id="planDetails" class="subtitle">
@@ -494,24 +663,24 @@
           <button id="togglePlanBtn" class="btn btn-outline" type="button">Activer l'abonnement (6 €/mois)</button>
         </div>
       </div>
-
-      <!-- Mentions légales & informations réglementaires -->
-      <footer class="legal-footer">
-        <p class="legal-warning">
-          <strong>Information importante :</strong> Petit Coucou est un service de lien familial bienveillant. Il ne constitue ni un dispositif médical, ni un service de téléassistance ou d'alerte d'urgence. En cas d'urgence vitale ou médicale, composez immédiatement le <strong>15 (SAMU)</strong> ou le <strong>112</strong>.
-        </p>
-        <div class="legal-links">
-          <button type="button" class="legal-link-btn" data-legal="mentions">Mentions légales</button>
-          <button type="button" class="legal-link-btn" data-legal="cgu">CGU &amp; CGV</button>
-          <button type="button" class="legal-link-btn" data-legal="rgpd">Confidentialité (RGPD)</button>
-        </div>
-        <p class="legal-warning" style="font-size:0.74rem;">
-          © 2026 Petit Coucou • Données hébergées en Union européenne (Francfort)
-        </p>
-      </footer>
     </section>
 
-    <div id="syncFooter" class="sync-footer">Connexion à Supabase...</div>
+    <!-- Mentions légales & informations réglementaires (visibles sur Accueil et Espace Famille) -->
+    <footer id="legalFooter" class="legal-footer hidden">
+      <p class="legal-warning">
+        <strong>Information importante :</strong> Petit Coucou est un service de lien familial bienveillant. Il ne constitue ni un dispositif médical, ni un service de téléassistance ou d'alerte d'urgence. En cas d'urgence vitale ou médicale, composez immédiatement le <strong>15 (SAMU)</strong> ou le <strong>112</strong>.
+      </p>
+      <div class="legal-links">
+        <button type="button" class="legal-link-btn" data-legal="mentions">Mentions légales</button>
+        <button type="button" class="legal-link-btn" data-legal="cgu">CGU &amp; CGV</button>
+        <button type="button" class="legal-link-btn" data-legal="rgpd">Confidentialité (RGPD)</button>
+      </div>
+      <p class="legal-warning" style="font-size:0.74rem;">
+        © 2026 Petit Coucou • Données hébergées en Union européenne (Francfort)
+      </p>
+    </footer>
+
+    <div id="syncFooter" class="sync-footer"></div>
   </main>
 
   <!-- Modale Mentions légales / CGU-CGV / RGPD -->
@@ -528,7 +697,6 @@
   <script>
     const SUPABASE_URL = 'https://jwwrdtccnvuihznkwgeb.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_2PhvE0VKxIWxN1uLRqwaQQ_-Q8zuXjE';
-    const HOUSEHOLD_ID = 'mamie-jeanne';
     const COOLDOWN_HOURS = 8;
     const MAX_MEMBERS_PER_PLAN = 4;
 
@@ -571,13 +739,13 @@
         title: 'Politique de confidentialité (RGPD)',
         html: `
           <h4>1. Données collectées</h4>
-          <p>Petit Coucou applique le principe de minimisation des données : seuls les prénoms des membres du foyer et l'horodatage des Petits Coucous sont enregistrés pour faire fonctionner le service.</p>
+          <p>Petit Coucou applique le principe de minimisation des données : seuls l'adresse e-mail du titulaire, les prénoms des membres du foyer et l'horodatage des Petits Coucous sont enregistrés pour faire fonctionner le service.</p>
 
           <h4>2. Durée de conservation</h4>
           <p>L'historique des Petits Coucous affiché dans l'Espace Famille est automatiquement limité aux <strong>7 derniers jours</strong>. Les données du foyer sont conservées uniquement pendant la durée active du compte.</p>
 
           <h4>3. Hébergement et sécurité</h4>
-          <p>Les données applicatives sont hébergées en Union européenne (Francfort, Allemagne) via Supabase avec chiffrement des échanges (HTTPS/TLS). Aucune donnée personnelle n'est vendue ni cédée à des tiers à des fins publicitaires.</p>
+          <p>Les données applicatives sont hébergées en Union européenne (Francfort, Allemagne) via Supabase avec chiffrement des échanges (HTTPS/TLS) et cloisonnement strict par foyer. Aucune donnée personnelle n'est vendue ni cédée à des tiers à des fins publicitaires.</p>
 
           <h4>4. Vos droits</h4>
           <p>Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification et de suppression de vos données en écrivant à l'adresse de contact indiquée dans les mentions légales.</p>
@@ -586,24 +754,50 @@
     };
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const params = new URLSearchParams(window.location.search);
+    const PROCHE_TOKEN = params.get('proche');
+    const INVITE_TOKEN = params.get('rejoindre');
 
     let state = {
+      user: null,
       household: null,
       weekCheckIns: [],
-      members: []
+      members: [],
+      procheData: null
     };
 
     const el = {
-      errorBox: document.getElementById('errorBox'),
+      appHeader: document.getElementById('appHeader'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      alertBox: document.getElementById('alertBox'),
       syncFooter: document.getElementById('syncFooter'),
-      tabProche: document.getElementById('tabProche'),
-      tabFamille: document.getElementById('tabFamille'),
+      legalFooter: document.getElementById('legalFooter'),
+      viewAuth: document.getElementById('viewAuth'),
       viewProche: document.getElementById('viewProche'),
       viewFamille: document.getElementById('viewFamille'),
+      inviteBanner: document.getElementById('inviteBanner'),
+      authTabSignup: document.getElementById('authTabSignup'),
+      authTabLogin: document.getElementById('authTabLogin'),
+      signupForm: document.getElementById('signupForm'),
+      loginForm: document.getElementById('loginForm'),
+      signupOwnerName: document.getElementById('signupOwnerName'),
+      lovedOneFieldGroup: document.getElementById('lovedOneFieldGroup'),
+      signupLovedOneName: document.getElementById('signupLovedOneName'),
+      signupEmail: document.getElementById('signupEmail'),
+      signupPassword: document.getElementById('signupPassword'),
+      signupSubmitBtn: document.getElementById('signupSubmitBtn'),
+      loginEmail: document.getElementById('loginEmail'),
+      loginPassword: document.getElementById('loginPassword'),
+      loginSubmitBtn: document.getElementById('loginSubmitBtn'),
       procheGreeting: document.getElementById('procheGreeting'),
       procheCounterPill: document.getElementById('procheCounterPill'),
       sendCoucouBtn: document.getElementById('sendCoucouBtn'),
       procheCooldown: document.getElementById('procheCooldown'),
+      shareLovedOneName: document.getElementById('shareLovedOneName'),
+      shareLovedOneName2: document.getElementById('shareLovedOneName2'),
+      copyProcheLinkBtn: document.getElementById('copyProcheLinkBtn'),
+      openProcheLinkBtn: document.getElementById('openProcheLinkBtn'),
+      refreshBtn: document.getElementById('refreshBtn'),
       familleCounterPill: document.getElementById('familleCounterPill'),
       familleTodayBanner: document.getElementById('familleTodayBanner'),
       familleCooldownInfo: document.getElementById('familleCooldownInfo'),
@@ -613,7 +807,9 @@
       memberList: document.getElementById('memberList'),
       newMemberInput: document.getElementById('newMemberInput'),
       addMemberBtn: document.getElementById('addMemberBtn'),
+      copyInviteLinkBtn: document.getElementById('copyInviteLinkBtn'),
       memberLimitMsg: document.getElementById('memberLimitMsg'),
+      trialStatusTitle: document.getElementById('trialStatusTitle'),
       planDetails: document.getElementById('planDetails'),
       togglePlanBtn: document.getElementById('togglePlanBtn'),
       legalModal: document.getElementById('legalModal'),
@@ -621,6 +817,16 @@
       legalModalBody: document.getElementById('legalModalBody'),
       closeLegalModalBtn: document.getElementById('closeLegalModalBtn')
     };
+
+    function showAlert(msg, isInfo = false) {
+      el.alertBox.textContent = msg;
+      el.alertBox.className = isInfo ? 'alert-box info show' : 'alert-box show';
+    }
+
+    function clearAlert() {
+      el.alertBox.textContent = '';
+      el.alertBox.className = 'alert-box';
+    }
 
     function openLegalModal(key) {
       const doc = LEGAL_DOCS[key];
@@ -634,16 +840,19 @@
       el.legalModal.classList.remove('open');
     }
 
-    function showError(context, err) {
-      console.error(context, err);
-      const msg = err && err.message ? err.message : String(err);
-      el.errorBox.textContent = `Erreur Supabase (${context}) : ${msg}`;
-      el.errorBox.classList.add('show');
+    function getBaseUrl() {
+      return `${window.location.origin}${window.location.pathname}`;
     }
 
-    function clearError() {
-      el.errorBox.textContent = '';
-      el.errorBox.classList.remove('show');
+    async function copyToClipboard(text, buttonEl, successLabel) {
+      const original = buttonEl.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        buttonEl.textContent = successLabel;
+        setTimeout(() => { buttonEl.textContent = original; }, 2200);
+      } catch (_) {
+        window.prompt('Copiez ce lien :', text);
+      }
     }
 
     function isSameLocalDay(isoString) {
@@ -657,8 +866,7 @@
     }
 
     function formatDateTime(isoString) {
-      const d = new Date(isoString);
-      return d.toLocaleString('fr-FR', {
+      return new Date(isoString).toLocaleString('fr-FR', {
         weekday: 'short',
         day: '2-digit',
         month: '2-digit',
@@ -668,8 +876,7 @@
     }
 
     function formatTimeOnly(isoString) {
-      const d = new Date(isoString);
-      return d.toLocaleTimeString('fr-FR', {
+      return new Date(isoString).toLocaleTimeString('fr-FR', {
         hour: '2-digit',
         minute: '2-digit'
       });
@@ -685,72 +892,297 @@
       return `${minutes} min`;
     }
 
-    async function loadAllData() {
-      clearError();
-      try {
-        let { data: household, error: hErr } = await db
-          .from('household_state')
-          .select('*')
-          .eq('id', HOUSEHOLD_ID)
-          .maybeSingle();
+    function showOnlyView(viewName) {
+      el.viewAuth.classList.add('hidden');
+      el.viewProche.classList.add('hidden');
+      el.viewFamille.classList.add('hidden');
 
-        if (hErr) {
-          showError('lecture foyer', hErr);
-          return;
-        }
-
-        if (!household) {
-          const { data: created, error: cErr } = await db
-            .from('household_state')
-            .insert({ id: HOUSEHOLD_ID, loved_one_name: 'Mamie Jeanne', max_per_day: 2 })
-            .select()
-            .single();
-          if (cErr) {
-            showError('initialisation foyer', cErr);
-            return;
-          }
-          household = created;
-        }
-
-        const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-        const { data: checkIns, error: ciErr } = await db
-          .from('check_ins')
-          .select('*')
-          .eq('household_id', HOUSEHOLD_ID)
-          .gte('created_at', sevenDaysAgo)
-          .order('created_at', { ascending: false });
-
-        if (ciErr) {
-          showError('lecture coucous', ciErr);
-          return;
-        }
-
-        const { data: members, error: mErr } = await db
-          .from('family_members')
-          .select('*')
-          .eq('household_id', HOUSEHOLD_ID)
-          .order('is_primary', { ascending: false })
-          .order('id', { ascending: true });
-
-        if (mErr) {
-          showError('lecture membres', mErr);
-          return;
-        }
-
-        state.household = household;
-        state.weekCheckIns = checkIns || [];
-        state.members = members || [];
-
-        renderUI();
-        el.syncFooter.textContent = `Synchronisé avec Supabase à ${formatTimeOnly(new Date().toISOString())}`;
-      } catch (e) {
-        showError('réseau', e);
+      if (viewName === 'proche') {
+        el.appHeader.classList.add('centered');
+        el.logoutBtn.classList.add('hidden');
+        el.legalFooter.classList.add('hidden');
+        el.viewProche.classList.remove('hidden');
+      } else if (viewName === 'famille') {
+        el.appHeader.classList.remove('centered');
+        el.logoutBtn.classList.remove('hidden');
+        el.legalFooter.classList.remove('hidden');
+        el.viewFamille.classList.remove('hidden');
+      } else {
+        el.appHeader.classList.add('centered');
+        el.logoutBtn.classList.add('hidden');
+        el.legalFooter.classList.remove('hidden');
+        el.viewAuth.classList.remove('hidden');
       }
     }
 
-    function renderUI() {
+    // --- MODE 1 : ESPACE PROCHE (VIA ?proche=TOKEN) ---
+    async function initProcheView() {
+      showOnlyView('proche');
+      clearAlert();
+
+      const { data, error } = await db.rpc('get_proche_state', { p_token: PROCHE_TOKEN });
+      if (error) {
+        showAlert(`Impossible de charger votre espace : ${error.message}`);
+        return;
+      }
+      if (!data || !data.found) {
+        showAlert('Ce lien Petit Coucou est invalide ou a expiré.');
+        el.procheGreeting.textContent = 'Lien invalide';
+        el.procheCounterPill.textContent = '—';
+        return;
+      }
+
+      state.procheData = data;
+      renderProcheUI();
+      el.syncFooter.textContent = `Connecté • ${formatTimeOnly(new Date().toISOString())}`;
+    }
+
+    function renderProcheUI() {
+      const d = state.procheData;
+      if (!d) return;
+
+      el.procheGreeting.textContent = `Bonjour ${d.loved_one_name} ☀️`;
+      el.procheCounterPill.textContent = `Aujourd'hui : ${d.today_count}/${d.max_per_day}`;
+      el.procheCounterPill.className = d.today_count > 0 ? 'pill ok' : 'pill';
+
+      if (!d.is_active) {
+        el.sendCoucouBtn.disabled = true;
+        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">⏸️</span><span>ABONNEMENT<br>À RENOUVELER</span>';
+        el.procheCooldown.textContent = "L'abonnement familial doit être activé dans l'Espace Famille.";
+        return;
+      }
+
+      let msRemaining = 0;
+      if (d.last_created_at) {
+        const elapsed = Date.now() - new Date(d.last_created_at).getTime();
+        const cooldownMs = COOLDOWN_HOURS * 60 * 60 * 1000;
+        if (elapsed < cooldownMs) {
+          msRemaining = cooldownMs - elapsed;
+        }
+      }
+
+      if (d.today_count >= d.max_per_day) {
+        el.sendCoucouBtn.disabled = true;
+        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">✓</span><span>PETITS COUCOUS<br>ENVOYÉS</span>';
+        el.procheCooldown.textContent = `Les ${d.max_per_day} Petits Coucous du jour ont bien été envoyés.`;
+      } else if (msRemaining > 0) {
+        el.sendCoucouBtn.disabled = true;
+        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">✓</span><span>PETIT COUCOU<br>ENVOYÉ</span>';
+        el.procheCooldown.textContent = `Prochain envoi possible dans ${formatRemaining(msRemaining)} (délai de ${COOLDOWN_HOURS} h).`;
+      } else {
+        el.sendCoucouBtn.disabled = false;
+        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">👋</span><span>ENVOYER MON<br>PETIT COUCOU</span>';
+        el.procheCooldown.textContent = '';
+      }
+    }
+
+    async function handleSendProcheCoucou() {
+      el.sendCoucouBtn.disabled = true;
+      el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">⏳</span><span>ENVOI EN COURS...</span>';
+      clearAlert();
+
+      const { data, error } = await db.rpc('send_proche_coucou', { p_token: PROCHE_TOKEN });
+      if (error) {
+        showAlert(error.message);
+        renderProcheUI();
+        return;
+      }
+
+      state.procheData = data;
+      renderProcheUI();
+      el.syncFooter.textContent = `Petit Coucou envoyé à ${formatTimeOnly(new Date().toISOString())}`;
+    }
+
+    // --- MODE 2 : AUTHENTIFICATION / INVITATION ---
+    async function initAuthView() {
+      showOnlyView('auth');
+
+      if (INVITE_TOKEN) {
+        el.lovedOneFieldGroup.classList.add('hidden');
+        el.signupLovedOneName.required = false;
+        el.signupSubmitBtn.textContent = "Rejoindre l'espace famille";
+
+        const { data } = await db.rpc('get_invite_info', { p_invite_token: INVITE_TOKEN });
+        if (data && data.found) {
+          el.inviteBanner.textContent = `Invitation pour rejoindre l'espace famille de ${data.loved_one_name} (${data.member_count}/${data.max_members} membres).`;
+          el.inviteBanner.classList.add('show');
+        } else {
+          showAlert("Ce lien d'invitation est invalide ou a expiré.");
+        }
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      clearAlert();
+
+      const ownerName = el.signupOwnerName.value.trim();
+      const lovedOneName = el.signupLovedOneName.value.trim();
+      const email = el.signupEmail.value.trim();
+      const password = el.signupPassword.value;
+
+      if (!ownerName || (!INVITE_TOKEN && !lovedOneName)) return;
+
+      el.signupSubmitBtn.disabled = true;
+      el.signupSubmitBtn.textContent = 'Création en cours...';
+
+      localStorage.setItem('pc_pending_profile', JSON.stringify({
+        ownerName,
+        lovedOneName,
+        inviteToken: INVITE_TOKEN || null
+      }));
+
+      const { data, error } = await db.auth.signUp({ email, password });
+
+      el.signupSubmitBtn.disabled = false;
+      el.signupSubmitBtn.textContent = INVITE_TOKEN ? "Rejoindre l'espace famille" : 'Démarrer mon mois gratuit';
+
+      if (error) {
+        showAlert(`Inscription impossible : ${error.message}`);
+        return;
+      }
+
+      if (!data.session) {
+        showAlert('Compte créé ! Vérifiez vos e-mails pour confirmer votre adresse, puis connectez-vous.', true);
+        switchAuthTab('login');
+        return;
+      }
+
+      await ensureHouseholdAndLoad(data.user);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      clearAlert();
+
+      const email = el.loginEmail.value.trim();
+      const password = el.loginPassword.value;
+
+      el.loginSubmitBtn.disabled = true;
+      el.loginSubmitBtn.textContent = 'Connexion...';
+
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+      el.loginSubmitBtn.disabled = false;
+      el.loginSubmitBtn.textContent = 'Accéder à mon Espace Famille';
+
+      if (error) {
+        showAlert(`Connexion impossible : ${error.message}`);
+        return;
+      }
+
+      await ensureHouseholdAndLoad(data.user);
+    }
+
+    // --- MODE 3 : ESPACE FAMILLE CONNECTÉ ---
+    async function ensureHouseholdAndLoad(user) {
+      state.user = user;
+      clearAlert();
+
+      let { data: households, error: hErr } = await db
+        .from('households')
+        .select('*')
+        .limit(1);
+
+      if (hErr) {
+        showAlert(`Erreur chargement foyer : ${hErr.message}`);
+        return;
+      }
+
+      if (!households || households.length === 0) {
+        let pending = null;
+        try {
+          pending = JSON.parse(localStorage.getItem('pc_pending_profile') || 'null');
+        } catch (_) {}
+
+        const inviteToUse = INVITE_TOKEN || (pending && pending.inviteToken);
+
+        if (inviteToUse) {
+          const memberName = (pending && pending.ownerName) || user.email.split('@')[0];
+          const { error: joinErr } = await db.rpc('join_household_by_invite', {
+            p_invite_token: inviteToUse,
+            p_member_name: memberName
+          });
+          if (joinErr) {
+            showAlert(joinErr.message);
+            showOnlyView('auth');
+            return;
+          }
+        } else {
+          const ownerName = (pending && pending.ownerName) || user.email.split('@')[0];
+          const lovedOneName = (pending && pending.lovedOneName) || 'Mon proche';
+          const { error: createErr } = await db.rpc('create_household_for_user', {
+            p_owner_name: ownerName,
+            p_loved_one_name: lovedOneName
+          });
+          if (createErr) {
+            showAlert(`Erreur création foyer : ${createErr.message}`);
+            return;
+          }
+        }
+
+        localStorage.removeItem('pc_pending_profile');
+
+        const res = await db.from('households').select('*').limit(1);
+        households = res.data || [];
+      } else if (INVITE_TOKEN) {
+        // Si déjà connecté et ouvre un lien d'invitation
+        const memberName = user.email.split('@')[0];
+        await db.rpc('join_household_by_invite', {
+          p_invite_token: INVITE_TOKEN,
+          p_member_name: memberName
+        });
+        const res = await db.from('households').select('*').limit(1);
+        households = res.data || [];
+      }
+
+      state.household = households[0];
+      await loadFamilleData();
+    }
+
+    async function loadFamilleData() {
+      if (!state.household) return;
+      showOnlyView('famille');
+
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+      const [{ data: checkIns, error: ciErr }, { data: members, error: mErr }] = await Promise.all([
+        db.from('check_ins')
+          .select('*')
+          .eq('household_id', state.household.id)
+          .gte('created_at', sevenDaysAgo)
+          .order('created_at', { ascending: false }),
+        db.from('family_members')
+          .select('*')
+          .eq('household_id', state.household.id)
+          .order('is_primary', { ascending: false })
+          .order('id', { ascending: true })
+      ]);
+
+      if (ciErr) {
+        showAlert(`Erreur chargement historique : ${ciErr.message}`);
+        return;
+      }
+      if (mErr) {
+        showAlert(`Erreur chargement membres : ${mErr.message}`);
+        return;
+      }
+
+      state.weekCheckIns = checkIns || [];
+      state.members = members || [];
+
+      renderFamilleUI();
+      el.syncFooter.textContent = `Synchronisé à ${formatTimeOnly(new Date().toISOString())}`;
+    }
+
+    function renderFamilleUI() {
       const h = state.household;
       if (!h) return;
+
+      const procheUrl = `${getBaseUrl()}?proche=${h.proche_token}`;
+      el.shareLovedOneName.textContent = h.loved_one_name;
+      el.shareLovedOneName2.textContent = h.loved_one_name;
+      el.openProcheLinkBtn.href = procheUrl;
 
       const maxPerDay = Number(h.max_per_day) || 2;
       const todayCheckIns = state.weekCheckIns.filter(c => isSameLocalDay(c.created_at));
@@ -766,26 +1198,6 @@
         }
       }
 
-      // Espace Proche
-      el.procheGreeting.textContent = `Bonjour ${h.loved_one_name} ☀️`;
-      el.procheCounterPill.textContent = `Aujourd'hui : ${todayCount}/${maxPerDay}`;
-      el.procheCounterPill.className = todayCount > 0 ? 'pill ok' : 'pill';
-
-      if (todayCount >= maxPerDay) {
-        el.sendCoucouBtn.disabled = true;
-        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">✓</span><span>PETITS COUCOUS<br>ENVOYÉS</span>';
-        el.procheCooldown.textContent = `Les ${maxPerDay} Petits Coucous du jour ont bien été envoyés.`;
-      } else if (msRemaining > 0) {
-        el.sendCoucouBtn.disabled = true;
-        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">✓</span><span>PETIT COUCOU<br>ENVOYÉ</span>';
-        el.procheCooldown.textContent = `Prochain envoi possible dans ${formatRemaining(msRemaining)} (délai de ${COOLDOWN_HOURS} h).`;
-      } else {
-        el.sendCoucouBtn.disabled = false;
-        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">👋</span><span>ENVOYER MON<br>PETIT COUCOU</span>';
-        el.procheCooldown.textContent = '';
-      }
-
-      // Espace Famille — Suivi du jour
       el.familleCounterPill.textContent = `${todayCount}/${maxPerDay}`;
       el.familleCounterPill.className = todayCount > 0 ? 'pill ok' : 'pill';
 
@@ -810,7 +1222,7 @@
         el.familleCooldownInfo.textContent = `Prochain Petit Coucou disponible immédiatement (espacement de ${COOLDOWN_HOURS} h).`;
       }
 
-      // Historique des 7 derniers jours
+      // Historique 7 jours
       const totalWeek = state.weekCheckIns.length;
       el.historyCountLabel.textContent = `${totalWeek} ${totalWeek > 1 ? 'envois' : 'envoi'}`;
       el.historyList.innerHTML = '';
@@ -825,15 +1237,17 @@
         state.weekCheckIns.forEach(item => {
           const li = document.createElement('li');
           li.className = 'list-item';
-          li.innerHTML = `
-            <span>👋 Petit Coucou envoyé</span>
-            <strong>${formatDateTime(item.created_at)}</strong>
-          `;
+          const left = document.createElement('span');
+          left.textContent = `👋 Petit Coucou de ${h.loved_one_name}`;
+          const right = document.createElement('strong');
+          right.textContent = formatDateTime(item.created_at);
+          li.appendChild(left);
+          li.appendChild(right);
           el.historyList.appendChild(li);
         });
       }
 
-      // Membres & Abonnement
+      // Membres
       const memberCount = state.members.length;
       el.membersCounterPill.textContent = `${memberCount}/${MAX_MEMBERS_PER_PLAN}`;
       el.memberList.innerHTML = '';
@@ -841,17 +1255,14 @@
       state.members.forEach(m => {
         const li = document.createElement('li');
         li.className = 'list-item';
-        const label = m.is_primary ? `${m.name} · Compte principal` : m.name;
         const left = document.createElement('span');
-        left.textContent = label;
+        left.textContent = m.is_primary ? `${m.name} · Compte principal` : m.name;
         li.appendChild(left);
 
-        if (!m.is_primary) {
+        if (!m.is_primary && h.owner_id === state.user.id) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'btn btn-outline';
-          delBtn.style.padding = '6px 10px';
-          delBtn.style.fontSize = '0.8rem';
+          delBtn.className = 'btn btn-outline btn-sm';
           delBtn.textContent = 'Retirer';
           delBtn.onclick = () => removeMember(m.id);
           li.appendChild(delBtn);
@@ -862,39 +1273,32 @@
       if (memberCount >= MAX_MEMBERS_PER_PLAN) {
         el.addMemberBtn.disabled = true;
         el.newMemberInput.disabled = true;
-        el.memberLimitMsg.textContent = `Plafond atteint (${MAX_MEMBERS_PER_PLAN} membres max par abonnement). Reprenez un abonnement supplémentaire pour ajouter d'autres proches.`;
+        el.copyInviteLinkBtn.disabled = true;
+        el.memberLimitMsg.textContent = `Plafond atteint (${MAX_MEMBERS_PER_PLAN} membres max par abonnement). Reprenez un abonnement supplémentaire au-delà de 4 membres.`;
       } else {
         el.addMemberBtn.disabled = false;
         el.newMemberInput.disabled = false;
+        el.copyInviteLinkBtn.disabled = false;
         el.memberLimitMsg.textContent = '';
       }
 
+      // Statut essai gratuit 1 mois / abonnement
+      const msTrialLeft = new Date(h.trial_ends_at).getTime() - Date.now();
+      const daysTrialLeft = Math.max(0, Math.ceil(msTrialLeft / (24 * 60 * 60 * 1000)));
+
       if (h.is_paid) {
-        el.planDetails.textContent = `Abonnement Famille actif (6 €/mois — ${memberCount}/${MAX_MEMBERS_PER_PLAN} membres utilisés).`;
+        el.trialStatusTitle.textContent = `Abonnement Famille actif (6 €/mois — ${memberCount}/${MAX_MEMBERS_PER_PLAN} membres)`;
+        el.planDetails.textContent = 'Votre espace famille et le lien de votre proche sont actifs sans interruption.';
         el.togglePlanBtn.textContent = 'Abonnement actif ✓';
+      } else if (daysTrialLeft > 0) {
+        el.trialStatusTitle.textContent = `Essai gratuit actif : ${daysTrialLeft} jour${daysTrialLeft > 1 ? 's' : ''} restant${daysTrialLeft > 1 ? 's' : ''}`;
+        el.planDetails.textContent = `Ensuite 6 €/mois dès le 1er membre jusqu'à ${MAX_MEMBERS_PER_PLAN} membres maximum (reprise d'abonnement requise au-delà de 4 membres).`;
+        el.togglePlanBtn.textContent = "Activer l'abonnement (6 €/mois)";
       } else {
-        el.planDetails.textContent = `Formule Famille à 6 €/mois jusqu'à ${MAX_MEMBERS_PER_PLAN} membres maximum (reprise d'abonnement requise au-delà de ${MAX_MEMBERS_PER_PLAN} membres).`;
+        el.trialStatusTitle.textContent = 'Période gratuite d’1 mois terminée';
+        el.planDetails.textContent = 'Activez la formule Famille à 6 €/mois (jusqu’à 4 membres) pour réactiver les Petits Coucous.';
         el.togglePlanBtn.textContent = "Activer l'abonnement (6 €/mois)";
       }
-    }
-
-    async function sendPetitCoucou() {
-      el.sendCoucouBtn.disabled = true;
-      el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">⏳</span><span>ENVOI EN COURS...</span>';
-      clearError();
-
-      const { error } = await db
-        .from('check_ins')
-        .insert({ household_id: HOUSEHOLD_ID });
-
-      if (error) {
-        showError('envoi Petit Coucou', error);
-        el.sendCoucouBtn.disabled = false;
-        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">👋</span><span>ENVOYER MON<br>PETIT COUCOU</span>';
-        return;
-      }
-
-      await loadAllData();
     }
 
     async function addMember() {
@@ -902,12 +1306,12 @@
       if (!name || state.members.length >= MAX_MEMBERS_PER_PLAN) return;
 
       el.addMemberBtn.disabled = true;
-      clearError();
+      clearAlert();
 
       const { error } = await db
         .from('family_members')
         .insert({
-          household_id: HOUSEHOLD_ID,
+          household_id: state.household.id,
           name,
           is_primary: false
         });
@@ -915,65 +1319,93 @@
       el.addMemberBtn.disabled = false;
 
       if (error) {
-        showError('ajout membre', error);
+        showAlert(`Ajout impossible : ${error.message}`);
         return;
       }
 
       el.newMemberInput.value = '';
-      await loadAllData();
+      await loadFamilleData();
     }
 
     async function removeMember(memberId) {
-      clearError();
+      clearAlert();
       const { error } = await db
         .from('family_members')
         .delete()
         .eq('id', memberId);
 
       if (error) {
-        showError('suppression membre', error);
+        showAlert(`Suppression impossible : ${error.message}`);
         return;
       }
 
-      await loadAllData();
+      await loadFamilleData();
     }
 
     async function toggleSubscription() {
       if (!state.household) return;
-      clearError();
+      clearAlert();
 
-      const { error } = await db
-        .from('household_state')
-        .update({
-          is_paid: !state.household.is_paid,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', HOUSEHOLD_ID);
+      const { data, error } = await db
+        .from('households')
+        .update({ is_paid: !state.household.is_paid })
+        .eq('id', state.household.id)
+        .select()
+        .single();
 
       if (error) {
-        showError('abonnement', error);
+        showAlert(`Mise à jour abonnement impossible : ${error.message}`);
         return;
       }
 
-      await loadAllData();
+      state.household = data;
+      renderFamilleUI();
     }
 
-    // Navigation par onglets
-    el.tabProche.addEventListener('click', () => {
-      el.tabProche.classList.add('active');
-      el.tabFamille.classList.remove('active');
-      el.viewProche.classList.remove('hidden');
-      el.viewFamille.classList.add('hidden');
+    function switchAuthTab(tab) {
+      clearAlert();
+      if (tab === 'signup') {
+        el.authTabSignup.classList.add('active');
+        el.authTabLogin.classList.remove('active');
+        el.signupForm.classList.remove('hidden');
+        el.loginForm.classList.add('hidden');
+      } else {
+        el.authTabLogin.classList.add('active');
+        el.authTabSignup.classList.remove('active');
+        el.loginForm.classList.remove('hidden');
+        el.signupForm.classList.add('hidden');
+      }
+    }
+
+    // Événements
+    el.authTabSignup.addEventListener('click', () => switchAuthTab('signup'));
+    el.authTabLogin.addEventListener('click', () => switchAuthTab('login'));
+    el.signupForm.addEventListener('submit', handleSignup);
+    el.loginForm.addEventListener('submit', handleLogin);
+    el.sendCoucouBtn.addEventListener('click', handleSendProcheCoucou);
+    el.refreshBtn.addEventListener('click', loadFamilleData);
+    el.addMemberBtn.addEventListener('click', addMember);
+    el.togglePlanBtn.addEventListener('click', toggleSubscription);
+
+    el.copyProcheLinkBtn.addEventListener('click', () => {
+      if (!state.household) return;
+      const url = `${getBaseUrl()}?proche=${state.household.proche_token}`;
+      copyToClipboard(url, el.copyProcheLinkBtn, 'Lien Proche copié ✓');
     });
 
-    el.tabFamille.addEventListener('click', () => {
-      el.tabFamille.classList.add('active');
-      el.tabProche.classList.remove('active');
-      el.viewFamille.classList.remove('hidden');
-      el.viewProche.classList.add('hidden');
+    el.copyInviteLinkBtn.addEventListener('click', () => {
+      if (!state.household) return;
+      const url = `${getBaseUrl()}?rejoindre=${state.household.invite_token}`;
+      copyToClipboard(url, el.copyInviteLinkBtn, 'Lien invitation copié ✓');
     });
 
-    // Liens et fermeture de la modale légale
+    el.logoutBtn.addEventListener('click', async () => {
+      await db.auth.signOut();
+      state.user = null;
+      state.household = null;
+      window.location.href = getBaseUrl();
+    });
+
     document.querySelectorAll('[data-legal]').forEach(btn => {
       btn.addEventListener('click', () => openLegalModal(btn.getAttribute('data-legal')));
     });
@@ -982,11 +1414,20 @@
       if (e.target === el.legalModal) closeLegalModal();
     });
 
-    el.sendCoucouBtn.addEventListener('click', sendPetitCoucou);
-    el.addMemberBtn.addEventListener('click', addMember);
-    el.togglePlanBtn.addEventListener('click', toggleSubscription);
+    // Démarrage
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (PROCHE_TOKEN) {
+        await initProcheView();
+        return;
+      }
 
-    window.addEventListener('DOMContentLoaded', loadAllData);
+      const { data: { session } } = await db.auth.getSession();
+      if (session && session.user) {
+        await ensureHouseholdAndLoad(session.user);
+      } else {
+        await initAuthView();
+      }
+    });
   </script>
 </body>
 </html>
