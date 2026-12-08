@@ -2,259 +2,142 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Petit Coucou — Le lien quotidien simple et rassurant en famille</title>
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Petit Coucou" />
   <link rel="manifest" href="./manifest.json" />
-  <title>Petit Coucou — Le lien quotidien en famille</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #fdf8f2;
+      --bg-family: #f4f7fb;
+      --bg-proche: #fdf8f2;
       --card: #ffffff;
       --primary: #2563eb;
       --primary-dark: #1d4ed8;
-      --accent: #f59e0b;
+      --primary-soft: #eff6ff;
       --success: #16a34a;
-      --success-bg: #dcfce7;
+      --success-soft: #dcfce7;
+      --success-border: #86efac;
+      --warning-soft: #fef3c7;
+      --warning-text: #92400e;
       --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --text: #1e293b;
+      --danger-soft: #fee2e2;
+      --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
+      --radius: 18px;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-family);
       color: var(--text);
+      line-height: 1.5;
       min-height: 100vh;
-      padding: max(16px, env(safe-area-inset-top)) 16px 24px;
-      display: flex;
-      justify-content: center;
     }
 
-    .app {
-      width: 100%;
-      max-width: 480px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      padding-bottom: 32px;
+    body.proche-mode {
+      background: var(--bg-proche);
     }
 
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 2px;
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
     }
 
-    .header.centered {
-      justify-content: center;
+    .hidden {
+      display: none !important;
     }
 
-    .brand {
+    /* Brand Header */
+    .brand-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-pill {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font-size: 1.35rem;
+      gap: 8px;
       font-weight: 800;
+      font-size: 1.25rem;
       color: var(--primary);
+      letter-spacing: -0.02em;
     }
 
-    .brand-badge {
-      width: 38px;
-      height: 38px;
+    .brand-dot {
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      background: #facc15;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
     }
 
-    .alert-box {
-      display: none;
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      line-height: 1.4;
-      font-weight: 600;
+    .brand-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
-    .alert-box.info {
-      background: #eff6ff;
-      color: var(--primary-dark);
-      border-color: #bfdbfe;
-    }
-
-    .alert-box.show {
-      display: block;
-    }
-
+    /* Cards & Buttons */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: var(--radius);
       padding: 20px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
     }
 
-    .proche-card {
-      padding: 28px 20px;
-      gap: 20px;
-    }
-
-    .hero-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      line-height: 1.3;
-      color: var(--text);
-      text-align: center;
-    }
-
-    .feature-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      color: #334155;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 14px;
-      gap: 4px;
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 11px 8px;
-      border-radius: 10px;
-      font-size: 0.9rem;
+    .card-title {
+      font-size: 1.05rem;
       font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .tab-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    }
-
-    .section-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .subtitle {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .pill {
-      display: inline-block;
-      align-self: center;
-      padding: 7px 16px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      background: #eff6ff;
-      color: var(--primary);
-    }
-
-    .pill.ok {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .big-btn {
-      width: 100%;
-      min-height: 220px;
-      border: none;
-      border-radius: 28px;
-      padding: 40px 24px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      font-size: 1.55rem;
-      font-weight: 800;
-      line-height: 1.3;
-      letter-spacing: 0.4px;
-      cursor: pointer;
+      margin-bottom: 6px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-shadow: 0 12px 28px rgba(37, 99, 235, 0.3);
-      transition: transform 0.12s, opacity 0.2s;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .big-btn-icon {
-      font-size: 2.7rem;
-      line-height: 1;
-    }
-
-    .big-btn:active:not(:disabled) {
-      transform: scale(0.98);
-    }
-
-    .big-btn:disabled {
-      background: #94a3b8;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-
-    .cooldown-text {
-      text-align: center;
-      font-size: 0.95rem;
+    .card-desc {
+      font-size: 0.9rem;
       color: var(--muted);
-      font-weight: 600;
-      min-height: 1.2em;
+      margin-bottom: 14px;
     }
 
     .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
       border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 0.95rem;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
     }
 
     .btn:disabled {
-      opacity: 0.55;
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
@@ -263,680 +146,673 @@
       color: #ffffff;
     }
 
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
     .btn-outline {
-      background: #f8fafc;
+      background: #ffffff;
       color: var(--text);
       border: 1px solid var(--border);
     }
 
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
     .btn-sm {
+      width: auto;
       padding: 8px 12px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
+      border-radius: 10px;
     }
 
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .btn-danger-link {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
     }
 
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    /* Forms */
+    .form-group {
+      margin-bottom: 14px;
     }
 
     label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--muted);
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
     }
 
     input[type="text"],
     input[type="email"],
-    input[type="password"] {
+    input[type="password"],
+    textarea,
+    select {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
+      padding: 12px 14px;
       border: 1px solid var(--border);
-      font-size: 0.95rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
       background: #ffffff;
       color: var(--text);
     }
 
-    .checkbox-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.4;
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
-    .checkbox-row input {
-      margin-top: 2px;
-      width: 16px;
-      height: 16px;
+    /* Alerts & Badges */
+    .alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
     }
 
-    .inline-link {
-      background: none;
-      border: none;
-      color: var(--primary);
-      font-weight: 700;
-      font-size: inherit;
-      text-decoration: underline;
-      cursor: pointer;
+    .alert-error {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
     }
 
-    .proche-share-box {
-      background: #eff6ff;
+    .alert-success {
+      background: var(--success-soft);
+      color: #166534;
+      border: 1px solid var(--success-border);
+    }
+
+    .alert-info {
+      background: var(--primary-soft);
+      color: #1e40af;
       border: 1px solid #bfdbfe;
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
 
-    .notif-box {
-      background: #fefce8;
-      border: 1px solid #fde047;
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .notif-box.active {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-    }
-
-    .status-banner {
-      padding: 14px;
-      border-radius: 14px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      font-size: 0.95rem;
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
       font-weight: 700;
     }
 
-    .status-banner.sent {
-      background: var(--success-bg);
-      border-color: #bbf7d0;
+    .badge-blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-green {
+      background: var(--success-soft);
       color: #166534;
     }
 
-    .history-list, .member-list {
+    .badge-amber {
+      background: var(--warning-soft);
+      color: var(--warning-text);
+    }
+
+    /* Auth Tabs */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Family Top Bar */
+    .family-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .family-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    /* History List */
+    .history-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .list-item {
+    .history-item {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       padding: 10px 12px;
+      background: #f8fafc;
       border-radius: 12px;
-      background: #f8fafc;
+      font-size: 0.92rem;
       border: 1px solid var(--border);
-      font-size: 0.9rem;
     }
 
-    .inline-form {
+    /* Members List */
+    .member-item {
       display: flex;
-      gap: 8px;
-    }
-
-    .inline-form input {
-      flex: 1;
-    }
-
-    .plan-box {
-      background: #f8fafc;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .legal-footer {
+      border-radius: 12px;
+      margin-bottom: 8px;
       background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: center;
     }
 
-    .legal-warning {
-      font-size: 0.78rem;
+    .link-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
       color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    /* Proche View */
+    .proche-wrapper {
+      text-align: center;
+      padding-top: 10px;
+    }
+
+    .proche-date {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-transform: capitalize;
+      margin-bottom: 6px;
+    }
+
+    .proche-greeting {
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 24px;
+    }
+
+    .giant-coucou-btn {
+      width: 100%;
+      min-height: 190px;
+      border-radius: 28px;
+      border: none;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      padding: 28px 20px;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(37, 99, 235, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: transform 0.1s ease, background 0.2s ease;
+      margin-bottom: 18px;
+    }
+
+    .giant-coucou-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .giant-coucou-btn.sent {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.25);
+    }
+
+    .giant-coucou-btn:disabled {
+      cursor: default;
+    }
+
+    .giant-icon {
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    .proche-status-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+      font-size: 1.05rem;
+      box-shadow: var(--shadow);
+    }
+
+    .proche-status-box.confirmed {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: #14532d;
+    }
+
+    .proche-note-card {
+      background: #ffffff;
+      border: 2px solid #bfdbfe;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: left;
+      box-shadow: var(--shadow);
+      margin-top: 12px;
+    }
+
+    .proche-note-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .proche-note-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 16px;
       line-height: 1.45;
+    }
+
+    /* Footer & Legal Modal */
+    .legal-footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     .legal-links {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
     }
 
-    .legal-link-btn {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
+    .legal-links button {
+      background: none;
+      border: none;
       color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: underline;
       cursor: pointer;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .sync-footer {
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
     }
 
     .modal-backdrop {
-      display: none;
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
-      z-index: 1000;
-      padding: 16px;
+      display: flex;
       align-items: center;
       justify-content: center;
+      padding: 16px;
+      z-index: 1000;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
+    .modal-box {
       background: #ffffff;
-      width: 100%;
-      max-width: 480px;
-      max-height: 82vh;
       border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
-    }
-
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .modal-close {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .modal-body {
+      max-width: 480px;
+      width: 100%;
+      max-height: 82vh;
       overflow-y: auto;
-      font-size: 0.88rem;
-      line-height: 1.55;
-      color: #334155;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
     }
 
-    .modal-body h4 {
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-top: 4px;
+    .loader {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header id="appHeader" class="header centered">
-      <div class="brand">
-        <span class="brand-badge">👋</span>
+  <div class="container">
+    <!-- En-tête commun -->
+    <header class="brand-header">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
         <span>Petit Coucou</span>
       </div>
-      <button id="logoutBtn" class="btn btn-outline btn-sm hidden" type="button">Déconnexion</button>
+      <p class="brand-sub">Le lien quotidien simple et rassurant en famille</p>
     </header>
 
-    <div id="alertBox" class="alert-box"></div>
+    <div id="global-alert" class="alert alert-error hidden"></div>
+    <div id="loader" class="loader">Chargement en cours...</div>
 
-    <!-- 1. VUE ACCUEIL / INSCRIPTION / CONNEXION -->
-    <section id="viewAuth" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+    <!-- VUE 1 : ACCUEIL / INSCRIPTION / CONNEXION FAMILLE -->
+    <main id="view-auth" class="hidden">
       <div class="card">
-        <h1 class="hero-title">Un simple clic par jour pour rassurer toute la famille ☀️</h1>
-        <ul class="feature-list">
-          <li>👋 <strong>Ultra simple pour votre proche :</strong> 1 gros bouton, aucun mot de passe à retenir.</li>
-          <li>🔔 <strong>Notifications téléphone instantanées :</strong> alerte directe sur Android et iPhone à chaque coucou.</li>
-          <li>💛 <strong>1 mois offert :</strong> puis 6 €/mois dès le 1er membre jusqu'à 4 membres maximum.</li>
-        </ul>
+        <h1 style="font-size:1.3rem;margin-bottom:8px;">Rassurez-vous chaque jour, sans stress</h1>
+        <p class="card-desc" style="margin-bottom:0;">
+          Un simple appui sur un grand bouton pour votre proche, et toute la famille est prévenue en direct. <strong>1 mois offert</strong> pour essayer ensemble (jusqu'à 4 membres).
+        </p>
+      </div>
 
-        <div id="inviteBanner" class="alert-box info"></div>
+      <div id="invite-banner" class="alert alert-info hidden"></div>
 
-        <div class="tabs">
-          <button id="authTabSignup" class="tab-btn active" type="button">Créer mon espace</button>
-          <button id="authTabLogin" class="tab-btn" type="button">Se connecter</button>
+      <div class="card">
+        <div class="auth-tabs">
+          <button type="button" id="tab-signup" class="auth-tab active">Créer mon espace</button>
+          <button type="button" id="tab-login" class="auth-tab">Me connecter</button>
         </div>
 
-        <form id="signupForm" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="field-group">
-            <label for="signupOwnerName">Votre prénom</label>
-            <input id="signupOwnerName" type="text" placeholder="Ex. Frédéric" maxlength="40" required />
+        <!-- Formulaire Inscription -->
+        <form id="form-signup">
+          <div class="form-group">
+            <label for="signup-owner-name">Votre prénom</label>
+            <input type="text" id="signup-owner-name" placeholder="Ex. Frédéric" required />
           </div>
-          <div id="lovedOneFieldGroup" class="field-group">
-            <label for="signupLovedOneName">Prénom de votre proche à rassurer</label>
-            <input id="signupLovedOneName" type="text" placeholder="Ex. Mamie Jeanne, Papa..." maxlength="40" required />
+          <div class="form-group" id="group-loved-one">
+            <label for="signup-loved-name">Prénom ou surnom de votre proche</label>
+            <input type="text" id="signup-loved-name" placeholder="Ex. Mamie Jeanne, Papa..." required />
           </div>
-          <div class="field-group">
-            <label for="signupEmail">Votre adresse e-mail (inscription &amp; facturation)</label>
-            <input id="signupEmail" type="email" placeholder="vous@exemple.fr" required />
+          <div class="form-group">
+            <label for="signup-email">Votre adresse e-mail</label>
+            <input type="email" id="signup-email" placeholder="vous@exemple.fr" required />
           </div>
-          <div class="field-group">
-            <label for="signupPassword">Mot de passe (6 caractères minimum)</label>
-            <input id="signupPassword" type="password" minlength="6" placeholder="••••••••" required />
+          <div class="form-group">
+            <label for="signup-password">Choisir un mot de passe (6 caractères min.)</label>
+            <input type="password" id="signup-password" minlength="6" placeholder="••••••" required />
           </div>
-          <label class="checkbox-row">
-            <input id="acceptLegalCheck" type="checkbox" required />
-            <span>
-              J'accepte les <button type="button" class="inline-link" data-legal="cgu">CGU &amp; CGV</button> et la <button type="button" class="inline-link" data-legal="rgpd">politique de confidentialité</button>.
-            </span>
-          </label>
-          <button id="signupSubmitBtn" class="btn btn-primary" type="submit">
-            Démarrer mon mois gratuit
+          <button type="submit" id="btn-signup" class="btn btn-primary">
+            Créer mon Espace Famille (1 mois offert)
           </button>
         </form>
 
-        <form id="loginForm" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
-          <div class="field-group">
-            <label for="loginEmail">Adresse e-mail</label>
-            <input id="loginEmail" type="email" placeholder="vous@exemple.fr" required />
+        <!-- Formulaire Connexion -->
+        <form id="form-login" class="hidden">
+          <div class="form-group">
+            <label for="login-email">Adresse e-mail</label>
+            <input type="email" id="login-email" placeholder="vous@exemple.fr" required />
           </div>
-          <div class="field-group">
-            <label for="loginPassword">Mot de passe</label>
-            <input id="loginPassword" type="password" placeholder="••••••••" required />
+          <div class="form-group">
+            <label for="login-password">Mot de passe</label>
+            <input type="password" id="login-password" placeholder="••••••" required />
           </div>
-          <button id="loginSubmitBtn" class="btn btn-primary" type="submit">
-            Accéder à mon Espace Famille
+          <button type="submit" id="btn-login" class="btn btn-primary">
+            Ouvrir mon Espace Famille
           </button>
         </form>
       </div>
-    </section>
 
-    <!-- 2. VUE ESPACE PROCHE -->
-    <section id="viewProche" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
-      <div class="card proche-card">
-        <div style="text-align:center;">
-          <h1 id="procheGreeting" class="section-title" style="font-size:1.5rem;">Bonjour ☀️</h1>
-          <p class="subtitle" style="margin-top:6px; font-size:0.95rem;">Un simple appui rassure toute la famille.</p>
+      <footer class="legal-footer">
+        <p><strong>Information importante :</strong> Petit Coucou est un service de lien familial quotidien. Ce n'est ni un dispositif médical, ni un service de téléassistance ou d'urgence (en cas d'urgence, composez le 15 ou le 112).</p>
+        <div class="legal-links">
+          <button type="button" data-legal="mentions">Mentions légales</button>
+          <button type="button" data-legal="cgu">CGU &amp; CGV</button>
+          <button type="button" data-legal="rgpd">Confidentialité (RGPD)</button>
         </div>
+      </footer>
+    </main>
 
-        <span id="procheCounterPill" class="pill">Chargement...</span>
-
-        <button id="sendCoucouBtn" class="big-btn" type="button" disabled>
-          <span class="big-btn-icon">👋</span>
-          <span>ENVOYER MON<br>PETIT COUCOU</span>
-        </button>
-
-        <p id="procheCooldown" class="cooldown-text"></p>
+    <!-- VUE 2 : ESPACE FAMILLE UNIQUEMENT (AUCUN ACCÈS À L'ESPACE PROCHE) -->
+    <main id="view-family" class="hidden">
+      <div class="family-topbar">
+        <div>
+          <div class="family-title" id="family-loved-name">Suivi de mon proche</div>
+          <span id="family-plan-badge" class="badge badge-blue">Essai gratuit</span>
+        </div>
+        <button type="button" id="btn-logout" class="btn btn-outline btn-sm">Déconnexion</button>
       </div>
 
-      <button id="backToFamilleBtn" class="btn btn-outline hidden" type="button" style="width:100%;">
-        ← Retourner sur mon Espace Famille
-      </button>
-    </section>
+      <!-- Bloc 1 : Suivi d'aujourd'hui -->
+      <section class="card">
+        <div class="card-title">
+          <span>Suivi d'aujourd'hui</span>
+          <button type="button" id="btn-refresh-family" class="btn btn-outline btn-sm" title="Actualiser">↻ Actualiser</button>
+        </div>
+        <div id="today-summary" class="alert alert-info" style="margin-top:10px;margin-bottom:0;">
+          Chargement du suivi...
+        </div>
+      </section>
 
-    <!-- 3. VUE ESPACE FAMILLE -->
-    <section id="viewFamille" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
-      <!-- Lien à installer sur le téléphone du proche -->
-      <div class="proche-share-box">
-        <div style="font-weight:800; font-size:0.98rem; color:var(--primary-dark);">
-          📱 Lien privé pour <span id="shareLovedOneName">votre proche</span>
-        </div>
-        <p class="subtitle" style="color:#334155;">
-          Ouvrez ce lien sur le téléphone ou la tablette de <strong id="shareLovedOneName2">votre proche</strong> (aucun mot de passe requis) et ajoutez-le sur son écran d'accueil.
+      <!-- Bloc 2 : Lien privé Proche (Copier uniquement, sans bouton Tester) -->
+      <section class="card">
+        <div class="card-title">Lien privé pour <span id="proche-link-name">votre proche</span></div>
+        <p class="card-desc">
+          Ouvrez ce lien unique sur le téléphone ou la tablette de votre proche, puis ajoutez-le sur son écran d'accueil. Aucun mot de passe ne lui sera demandé.
         </p>
-        <div class="btn-row">
-          <button id="copyProcheLinkBtn" class="btn btn-primary btn-sm" type="button">Copier le lien Proche</button>
-          <a id="openProcheLinkBtn" class="btn btn-outline btn-sm" href="#" style="text-align:center; text-decoration:none;">Tester l'Espace Proche</a>
-        </div>
-      </div>
-
-      <!-- Notifications système téléphone (Android & iPhone/iPad) -->
-      <div id="notifCardBox" class="notif-box">
-        <div id="notifTitle" style="font-weight:800; font-size:0.98rem; color:#854d0e;">
-          🔔 Alertes sur ce téléphone (Android &amp; iPhone)
-        </div>
-        <p id="notifStatusText" class="subtitle" style="color:#713f12;">
-          Activez les notifications système pour recevoir une bannière dès que votre proche appuie sur son bouton :
-        </p>
-        <button id="enablePushBtn" class="btn btn-primary btn-sm" type="button">
-          Activer les alertes sur ce téléphone
+        <div id="proche-url-box" class="link-box"></div>
+        <button type="button" id="btn-copy-proche" class="btn btn-primary">
+          📋 Copier le lien Proche
         </button>
-        <button id="testPushBtn" class="btn btn-outline btn-sm hidden" type="button">
+      </section>
+
+      <!-- Bloc 3 : Notifications Push téléphone -->
+      <section class="card">
+        <div class="card-title">Alertes sur ce téléphone</div>
+        <p class="card-desc">
+          Recevez une notification dès que votre proche appuie sur son bouton Petit Coucou (sur iPhone, ajoutez d'abord ce site sur l'écran d'accueil).
+        </p>
+        <div id="push-status-box" class="alert alert-info hidden"></div>
+        <button type="button" id="btn-enable-push" class="btn btn-secondary">
+          🔔 Activer les alertes sur ce téléphone
+        </button>
+        <button type="button" id="btn-test-push" class="btn btn-outline hidden" style="margin-top:8px;">
           Envoyer une notification test
         </button>
-      </div>
+      </section>
 
-      <!-- Suivi du jour -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 class="section-title">Suivi d'aujourd'hui</h2>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span id="familleCounterPill" class="pill">0/2</span>
-            <button id="refreshBtn" class="btn btn-outline btn-sm" type="button" title="Actualiser">↻</button>
+      <!-- Bloc 4 : Historique des 7 derniers jours -->
+      <section class="card">
+        <div class="card-title">
+          <span>Historique des 7 derniers jours</span>
+          <span id="history-count-badge" class="badge badge-blue">0 envoi</span>
+        </div>
+        <p class="card-desc">Les Petits Coucous de plus de 7 jours disparaissent automatiquement.</p>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+
+      <!-- Bloc 5 : Petit mot du jour (si actif sur le foyer) -->
+      <section id="section-daily-note" class="card hidden">
+        <div class="card-title">Petit mot du jour</div>
+        <p class="card-desc">Votre proche pourra appuyer sur « J'ai lu ✓ » dès réception.</p>
+        <div id="note-read-status" class="alert alert-info"></div>
+        <form id="form-send-note">
+          <div class="form-group">
+            <label for="note-author">De la part de</label>
+            <input type="text" id="note-author" required />
           </div>
+          <div class="form-group">
+            <label for="note-input">Votre petit mot doux</label>
+            <textarea id="note-input" rows="2" maxlength="220" placeholder="Ex. Coucou ! Je pense fort à toi aujourd'hui." required></textarea>
+          </div>
+          <button type="submit" id="btn-send-note" class="btn btn-primary">Envoyer le petit mot du jour</button>
+        </form>
+      </section>
+
+      <!-- Bloc 6 : Membres de la famille (4 max) & Abonnement -->
+      <section class="card">
+        <div class="card-title">
+          <span>Membres de la famille</span>
+          <span id="members-count-badge" class="badge badge-blue">1/4</span>
         </div>
-        <div id="familleTodayBanner" class="status-banner">Chargement...</div>
-        <p id="familleCooldownInfo" class="subtitle"></p>
+        <p class="card-desc">
+          Offre gratuite : 1 mois — puis 6 €/mois jusqu'à 4 membres maximum.
+        </p>
+
+        <div id="members-list"></div>
+
+        <div id="invite-member-box" style="margin-top:12px;">
+          <button type="button" id="btn-copy-invite" class="btn btn-secondary">
+            🔗 Copier le lien d'invitation famille
+          </button>
+        </div>
+
+        <div id="members-limit-alert" class="alert alert-info hidden" style="margin-top:12px;margin-bottom:0;">
+          Plafond de 4 membres atteint pour cet abonnement.
+        </div>
+
+        <div id="subscription-box" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <p id="subscription-text" style="font-size:0.9rem;color:var(--muted);margin-bottom:10px;"></p>
+          <button type="button" id="btn-subscribe" class="btn btn-outline">
+            Formule Famille : 6 €/mois (après 1 mois offert)
+          </button>
+        </div>
+      </section>
+
+      <!-- Formules légales en bas de l'Espace Famille -->
+      <footer class="legal-footer">
+        <p><strong>Formules légales :</strong> Petit Coucou est un service d'attention familiale quotidienne. Il ne constitue ni un dispositif médical, ni un service de téléassistance ou de secours. En cas d'urgence, appelez immédiatement le <strong>15</strong> ou le <strong>112</strong>.</p>
+        <div class="legal-links">
+          <button type="button" data-legal="mentions">Mentions légales</button>
+          <button type="button" data-legal="cgu">CGU &amp; CGV</button>
+          <button type="button" data-legal="rgpd">Confidentialité (RGPD)</button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- VUE 3 : ESPACE PROCHE UNIQUEMENT (AUCUN BOUTON DE RETOUR VERS L'ESPACE FAMILLE) -->
+    <main id="view-proche" class="proche-wrapper hidden">
+      <div id="proche-date" class="proche-date"></div>
+      <h1 id="proche-greeting" class="proche-greeting">Bonjour</h1>
+
+      <button type="button" id="btn-send-coucou" class="giant-coucou-btn">
+        <span id="coucou-btn-icon" class="giant-icon">👋</span>
+        <span id="coucou-btn-label">ENVOYER MON PETIT COUCOU</span>
+      </button>
+
+      <div id="proche-status-box" class="proche-status-box">
+        Chargement...
       </div>
 
-      <!-- Historique 7 derniers jours -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 class="section-title">Historique des 7 derniers jours</h2>
-          <span id="historyCountLabel" class="subtitle" style="font-weight:700;">0 envoi</span>
-        </div>
-        <ul id="historyList" class="history-list"></ul>
-      </div>
-
-      <!-- Membres & Abonnement -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 class="section-title">Membres de la famille</h2>
-          <span id="membersCounterPill" class="pill">1/4</span>
-        </div>
-
-        <ul id="memberList" class="member-list"></ul>
-
-        <div class="inline-form">
-          <input id="newMemberInput" type="text" placeholder="Prénom d'un proche (ex. Claire)" maxlength="40" />
-          <button id="addMemberBtn" class="btn btn-primary" type="button">Ajouter</button>
-        </div>
-
-        <button id="copyInviteLinkBtn" class="btn btn-outline btn-sm" type="button">
-          🔗 Copier le lien d'invitation pour un membre (max 4)
+      <!-- Petit mot de la famille si présent -->
+      <div id="proche-note-card" class="proche-note-card hidden">
+        <div id="proche-note-label" class="proche-note-label">Petit mot de la famille</div>
+        <div id="proche-note-text" class="proche-note-text"></div>
+        <button type="button" id="btn-mark-read" class="btn btn-success">
+          J'ai lu ✓
         </button>
-
-        <p id="memberLimitMsg" class="subtitle" style="color:var(--danger); font-weight:600;"></p>
-
-        <div class="plan-box">
-          <div id="trialStatusTitle" style="font-weight:800; font-size:0.95rem;">
-            Offre gratuite : 1 mois — puis payante dès le 1er membre
-          </div>
-          <p id="planDetails" class="subtitle">
-            Formule Famille à 6 €/mois jusqu'à 4 membres maximum (reprise d'abonnement requise au-delà de 4 membres).
-          </p>
-          <button id="togglePlanBtn" class="btn btn-outline" type="button">Activer l'abonnement (6 €/mois)</button>
-        </div>
       </div>
-    </section>
+    </main>
+  </div>
 
-    <footer id="legalFooter" class="legal-footer hidden">
-      <p class="legal-warning">
-        <strong>Information importante :</strong> Petit Coucou est un service de lien familial bienveillant. Il ne constitue ni un dispositif médical, ni un service de téléassistance ou d'alerte d'urgence. En cas d'urgence vitale ou médicale, composez immédiatement le <strong>15 (SAMU)</strong> ou le <strong>112</strong>.
-      </p>
-      <div class="legal-links">
-        <button type="button" class="legal-link-btn" data-legal="mentions">Mentions légales</button>
-        <button type="button" class="legal-link-btn" data-legal="cgu">CGU &amp; CGV</button>
-        <button type="button" class="legal-link-btn" data-legal="rgpd">Confidentialité (RGPD)</button>
+  <!-- Fenêtre Modale Mentions Légales -->
+  <div id="legal-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 id="legal-modal-title" style="font-size:1.1rem;">Mentions légales</h2>
+        <button type="button" id="btn-close-legal" class="btn btn-outline btn-sm">Fermer ✕</button>
       </div>
-      <p class="legal-warning" style="font-size:0.74rem;">
-        © 2026 Petit Coucou • Données hébergées en Union européenne (Francfort)
-      </p>
-    </footer>
-
-    <div id="syncFooter" class="sync-footer"></div>
-  </main>
-
-  <div id="legalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="legalModalTitle" class="modal-title">Mentions légales</h3>
-        <button id="closeLegalModalBtn" class="modal-close" type="button" aria-label="Fermer">✕</button>
-      </div>
-      <div id="legalModalBody" class="modal-body"></div>
+      <div id="legal-modal-body" style="font-size:0.9rem;color:#334155;line-height:1.6;"></div>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = 'https://jwwrdtccnvuihznkwgeb.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_2PhvE0VKxIWxN1uLRqwaQQ_-Q8zuXjE';
+    const SUPABASE_ANON_KEY = 'sb_publishable_2PhvE0VKxIWxN1uLRqwaQQ_-Q8zuXjE';
     const VAPID_PUBLIC_KEY = 'BHmX0ExV0TmGNwuX35m3EVRapf-QGWcRC4IcmWwgl1rFpusH45fp6HKqgn-x4FLT6uS8cP9VDk0TaQwKzbyJYJE';
-    const COOLDOWN_HOURS = 8;
-    const MAX_MEMBERS_PER_PLAN = 4;
 
-    const LEGAL_DOCS = {
-      mentions: {
-        title: 'Mentions légales',
-        html: `
-          <h4>1. Éditeur du service</h4>
-          <p><strong>Petit Coucou</strong> — Application web de lien familial quotidien.<br/>
-          Responsable de publication : [Nom / Prénom ou Raison sociale]<br/>
-          Statut / Immatriculation : [Statut juridique &amp; n° SIRET]<br/>
-          Adresse : [Adresse postale de contact]<br/>
-          Contact : [Adresse e-mail de contact]</p>
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-          <h4>2. Hébergement</h4>
-          <p><strong>Interface web :</strong> GitHub Pages — GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis.<br/>
-          <strong>Base de données :</strong> Supabase Inc. — Serveurs hébergés en Union européenne (région Francfort, Allemagne).</p>
-
-          <h4>3. Nature du service</h4>
-          <p>Petit Coucou est un outil numérique de partage de nouvelles quotidiennes entre proches. Il ne remplace en aucun cas un suivi médical, une surveillance humaine ou un dispositif de téléassistance d'urgence (15 / 112).</p>
-        `
-      },
-      cgu: {
-        title: 'Conditions Générales (CGU & CGV)',
-        html: `
-          <h4>1. Objet</h4>
-          <p>Les présentes conditions encadrent l'utilisation de l'application Petit Coucou permettant à un proche d'envoyer un signal de bien-être quotidien à son cercle familial.</p>
-
-          <h4>2. Fonctionnement et notifications</h4>
-          <p>Chaque foyer dispose de <strong>2 Petits Coucous par jour maximum</strong>, espacés d'un délai de sécurité de <strong>8 heures</strong> entre deux envois. Les membres activant les notifications système sur leur appareil (Android, iPhone/iPad, ordinateur) reçoivent une alerte directe lors de chaque envoi.</p>
-
-          <h4>3. Offre découverte et abonnement Famille</h4>
-          <p>Le service bénéficie d'une <strong>offre gratuite d'1 mois</strong>. À l'issue de cette période d'essai, le service est payant dès le 1er membre au tarif de <strong>6 € TTC / mois</strong> pour un cercle familial allant jusqu'à <strong>4 membres maximum</strong>. Au-delà de 4 membres, la souscription d'un abonnement supplémentaire est requise. Les justificatifs de facturation mensuels sont envoyés par e-mail.</p>
-
-          <h4>4. Résiliation et responsabilité</h4>
-          <p>L'abonnement est sans engagement et résiliable à tout moment avant le renouvellement mensuel. L'éditeur met tout en œuvre pour assurer la disponibilité du service mais ne saurait être tenu responsable en cas d'indisponibilité temporaire du réseau internet ou mobile de l'utilisateur.</p>
-        `
-      },
-      rgpd: {
-        title: 'Politique de confidentialité (RGPD)',
-        html: `
-          <h4>1. Données collectées</h4>
-          <p>Petit Coucou applique le principe de minimisation des données : seuls l'adresse e-mail du titulaire (pour la gestion du compte et la facturation mensuelle), les prénoms des membres du foyer, les identifiants techniques de notification push et l'horodatage des Petits Coucous sont enregistrés.</p>
-
-          <h4>2. Durée de conservation</h4>
-          <p>L'historique des Petits Coucous affiché dans l'Espace Famille est automatiquement limité aux <strong>7 derniers jours</strong>. Les données du foyer sont conservées uniquement pendant la durée active du compte.</p>
-
-          <h4>3. Hébergement et sécurité</h4>
-          <p>Les données applicatives sont hébergées en Union européenne (Francfort, Allemagne) via Supabase avec chiffrement des échanges (HTTPS/TLS) et cloisonnement strict par foyer. Aucune donnée personnelle n'est vendue ni cédée à des tiers à des fins publicitaires.</p>
-
-          <h4>4. Vos droits</h4>
-          <p>Conformément au Règlement Général sur la Protection des Données (RGPD), vous disposez d'un droit d'accès, de rectification et de suppression de vos données en écrivant à l'adresse de contact indiquée dans les mentions légales.</p>
-        `
-      }
-    };
-
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const params = new URLSearchParams(window.location.search);
-    const PROCHE_TOKEN = params.get('proche');
-    const IS_TEST_MODE = params.get('test') === '1';
-    const INVITE_TOKEN = params.get('rejoindre');
+    const procheToken = params.get('proche');
+    const inviteToken = params.get('rejoindre');
 
-    let state = {
-      user: null,
-      household: null,
-      weekCheckIns: [],
-      members: [],
-      procheData: null,
-      pollTimer: null
-    };
+    let currentUser = null;
+    let currentHousehold = null;
+    let currentMembers = [];
+    let currentCheckIns = [];
+    let swRegistration = null;
 
-    const el = {
-      appHeader: document.getElementById('appHeader'),
-      logoutBtn: document.getElementById('logoutBtn'),
-      alertBox: document.getElementById('alertBox'),
-      syncFooter: document.getElementById('syncFooter'),
-      legalFooter: document.getElementById('legalFooter'),
-      viewAuth: document.getElementById('viewAuth'),
-      viewProche: document.getElementById('viewProche'),
-      viewFamille: document.getElementById('viewFamille'),
-      inviteBanner: document.getElementById('inviteBanner'),
-      authTabSignup: document.getElementById('authTabSignup'),
-      authTabLogin: document.getElementById('authTabLogin'),
-      signupForm: document.getElementById('signupForm'),
-      loginForm: document.getElementById('loginForm'),
-      signupOwnerName: document.getElementById('signupOwnerName'),
-      lovedOneFieldGroup: document.getElementById('lovedOneFieldGroup'),
-      signupLovedOneName: document.getElementById('signupLovedOneName'),
-      signupEmail: document.getElementById('signupEmail'),
-      signupPassword: document.getElementById('signupPassword'),
-      signupSubmitBtn: document.getElementById('signupSubmitBtn'),
-      loginEmail: document.getElementById('loginEmail'),
-      loginPassword: document.getElementById('loginPassword'),
-      loginSubmitBtn: document.getElementById('loginSubmitBtn'),
-      procheGreeting: document.getElementById('procheGreeting'),
-      procheCounterPill: document.getElementById('procheCounterPill'),
-      sendCoucouBtn: document.getElementById('sendCoucouBtn'),
-      procheCooldown: document.getElementById('procheCooldown'),
-      backToFamilleBtn: document.getElementById('backToFamilleBtn'),
-      shareLovedOneName: document.getElementById('shareLovedOneName'),
-      shareLovedOneName2: document.getElementById('shareLovedOneName2'),
-      copyProcheLinkBtn: document.getElementById('copyProcheLinkBtn'),
-      openProcheLinkBtn: document.getElementById('openProcheLinkBtn'),
-      notifCardBox: document.getElementById('notifCardBox'),
-      notifTitle: document.getElementById('notifTitle'),
-      notifStatusText: document.getElementById('notifStatusText'),
-      enablePushBtn: document.getElementById('enablePushBtn'),
-      testPushBtn: document.getElementById('testPushBtn'),
-      refreshBtn: document.getElementById('refreshBtn'),
-      familleCounterPill: document.getElementById('familleCounterPill'),
-      familleTodayBanner: document.getElementById('familleTodayBanner'),
-      familleCooldownInfo: document.getElementById('familleCooldownInfo'),
-      historyCountLabel: document.getElementById('historyCountLabel'),
-      historyList: document.getElementById('historyList'),
-      membersCounterPill: document.getElementById('membersCounterPill'),
-      memberList: document.getElementById('memberList'),
-      newMemberInput: document.getElementById('newMemberInput'),
-      addMemberBtn: document.getElementById('addMemberBtn'),
-      copyInviteLinkBtn: document.getElementById('copyInviteLinkBtn'),
-      memberLimitMsg: document.getElementById('memberLimitMsg'),
-      trialStatusTitle: document.getElementById('trialStatusTitle'),
-      planDetails: document.getElementById('planDetails'),
-      togglePlanBtn: document.getElementById('togglePlanBtn'),
-      legalModal: document.getElementById('legalModal'),
-      legalModalTitle: document.getElementById('legalModalTitle'),
-      legalModalBody: document.getElementById('legalModalBody'),
-      closeLegalModalBtn: document.getElementById('closeLegalModalBtn')
-    };
+    const $ = (id) => document.getElementById(id);
 
-    function showAlert(msg, isInfo = false) {
-      el.alertBox.textContent = msg;
-      el.alertBox.className = isInfo ? 'alert-box info show' : 'alert-box show';
-    }
-
-    function clearAlert() {
-      el.alertBox.textContent = '';
-      el.alertBox.className = 'alert-box';
-    }
-
-    function openLegalModal(key) {
-      const doc = LEGAL_DOCS[key];
-      if (!doc) return;
-      el.legalModalTitle.textContent = doc.title;
-      el.legalModalBody.innerHTML = doc.html;
-      el.legalModal.classList.add('open');
-    }
-
-    function closeLegalModal() {
-      el.legalModal.classList.remove('open');
-    }
-
-    function getBaseUrl() {
-      return `${window.location.origin}${window.location.pathname}`;
-    }
-
-    async function copyToClipboard(text, buttonEl, successLabel) {
-      const original = buttonEl.textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        buttonEl.textContent = successLabel;
-        setTimeout(() => { buttonEl.textContent = original; }, 2200);
-      } catch (_) {
-        window.prompt('Copiez ce lien :', text);
+    function showError(msg) {
+      const el = $('global-alert');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
       }
+      el.textContent = msg;
+      el.classList.remove('hidden');
     }
 
-    function isSameLocalDay(isoString) {
-      const d = new Date(isoString);
-      const now = new Date();
-      return (
-        d.getFullYear() === now.getFullYear() &&
-        d.getMonth() === now.getMonth() &&
-        d.getDate() === now.getDate()
-      );
+    function hideLoader() {
+      $('loader').classList.add('hidden');
     }
 
-    function formatDateTime(isoString) {
-      return new Date(isoString).toLocaleString('fr-FR', {
+    function baseUrl() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function formatParisTime(isoStr) {
+      if (!isoStr) return '';
+      return new Date(isoStr).toLocaleTimeString('fr-FR', {
+        timeZone: 'Europe/Paris',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function formatParisDateTime(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      const day = d.toLocaleDateString('fr-FR', {
+        timeZone: 'Europe/Paris',
         weekday: 'short',
         day: '2-digit',
-        month: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
+        month: '2-digit'
       });
+      const time = formatParisTime(isoStr);
+      return `${day} à ${time}`;
     }
 
-    function formatTimeOnly(isoString) {
-      return new Date(isoString).toLocaleTimeString('fr-FR', {
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    function formatRemaining(ms) {
-      const totalMinutes = Math.ceil(ms / 60000);
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-      if (hours > 0) {
-        return `${hours} h ${String(minutes).padStart(2, '0')}`;
-      }
-      return `${minutes} min`;
+    function isParisToday(isoStr) {
+      if (!isoStr) return false;
+      const fmt = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' });
+      return fmt.format(new Date(isoStr)) === fmt.format(new Date());
     }
 
     function urlBase64ToUint8Array(base64String) {
@@ -950,669 +826,726 @@
       return outputArray;
     }
 
-    function setPushActiveUI() {
-      el.notifCardBox.classList.add('active');
-      el.notifTitle.style.color = '#166534';
-      el.notifTitle.textContent = '🔔 Notifications système actives ✓';
-      el.notifStatusText.style.color = '#166534';
-      el.notifStatusText.textContent = 'Cet appareil recevra automatiquement une alerte à chaque Petit Coucou.';
-      el.enablePushBtn.textContent = 'Alertes actives sur ce téléphone ✓';
-      el.testPushBtn.classList.remove('hidden');
+    async function registerServiceWorker() {
+      if ('serviceWorker' in navigator) {
+        try {
+          swRegistration = await navigator.serviceWorker.register('./sw.js');
+        } catch (e) {
+          console.warn('Service Worker non enregistré :', e);
+        }
+      }
     }
 
-    async function updatePushUIState() {
-      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    // ==========================
+    // MODE 1 : ESPACE PROCHE
+    // ==========================
+    async function initProcheMode(token) {
+      document.body.classList.add('proche-mode');
+      $('view-auth').classList.add('hidden');
+      $('view-family').classList.add('hidden');
 
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        if (isIOS && !isStandalone) {
-          el.notifStatusText.innerHTML = 'Sur iPhone / iPad : appuyez d’abord sur <strong>Partager</strong> (carré avec flèche) puis <strong>« Sur l’écran d’accueil »</strong>, ouvrez l’icône <strong>Petit Coucou</strong> et activez les alertes.';
-          el.enablePushBtn.textContent = 'Mode d’emploi iPhone / iPad';
+      const nowStr = new Date().toLocaleDateString('fr-FR', {
+        timeZone: 'Europe/Paris',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+      $('proche-date').textContent = nowStr;
+
+      await loadProcheState(token);
+      hideLoader();
+      $('view-proche').classList.remove('hidden');
+    }
+
+    async function loadProcheState(token) {
+      showError('');
+      const { data, error } = await sb.rpc('get_proche_state', { p_token: token });
+      if (error) {
+        showError('Impossible de charger votre espace : ' + error.message);
+        return;
+      }
+      if (!data || !data.found) {
+        showError('Ce lien Petit Coucou est introuvable ou a expiré.');
+        $('btn-send-coucou').disabled = true;
+        return;
+      }
+
+      renderProcheState(data);
+    }
+
+    function renderProcheState(state) {
+      $('proche-greeting').textContent = `Bonjour ${state.loved_one_name}`;
+
+      const btn = $('btn-send-coucou');
+      const icon = $('coucou-btn-icon');
+      const label = $('coucou-btn-label');
+      const statusBox = $('proche-status-box');
+
+      const todayCount = Number(state.today_count || 0);
+      const maxPerDay = Number(state.max_per_day || 2);
+      const lastCreated = state.last_created_at ? new Date(state.last_created_at) : null;
+      const now = new Date();
+      const eightHoursMs = 8 * 3600 * 1000;
+
+      let cooldownRemainingMs = 0;
+      if (lastCreated) {
+        const diff = now.getTime() - lastCreated.getTime();
+        if (diff < eightHoursMs) {
+          cooldownRemainingMs = eightHoursMs - diff;
+        }
+      }
+
+      if (!state.is_active) {
+        btn.disabled = true;
+        btn.classList.remove('sent');
+        icon.textContent = '⏸️';
+        label.textContent = 'ABONNEMENT EN PAUSE';
+        statusBox.className = 'proche-status-box';
+        statusBox.innerHTML = `L'essai gratuit de la famille est terminé. Un membre de la famille doit activer l'abonnement depuis son Espace Famille.`;
+        return;
+      }
+
+      const isSentToday = todayCount > 0 && isParisToday(state.last_created_at);
+      const limitReached = todayCount >= maxPerDay;
+      const inCooldown = cooldownRemainingMs > 0;
+
+      if (limitReached || inCooldown) {
+        btn.disabled = true;
+        btn.classList.add('sent');
+        icon.textContent = '✓';
+        label.textContent = 'PETIT COUCOU ENVOYÉ ✓';
+        statusBox.className = 'proche-status-box confirmed';
+
+        const lastTime = formatParisTime(state.last_created_at);
+        let extra = '';
+        if (limitReached) {
+          extra = `Vos ${maxPerDay} Petits Coucous du jour ont bien été envoyés. À demain !`;
         } else {
-          el.notifStatusText.textContent = 'Ce navigateur ne prend pas en charge les notifications système. Ouvrez Petit Coucou dans Chrome (Android) ou sur l’écran d’accueil (iPhone).';
-          el.enablePushBtn.disabled = true;
+          const nextTime = formatParisTime(new Date(lastCreated.getTime() + eightHoursMs).toISOString());
+          extra = `Prochain envoi possible aujourd'hui à <strong>${nextTime}</strong> (délai de 8 h).`;
         }
-        return;
+
+        statusBox.innerHTML = `
+          <div><strong>Merci ${state.loved_one_name} !</strong></div>
+          <div style="margin-top:4px;">Dernier envoi à <strong>${lastTime}</strong> (${todayCount}/${maxPerDay} aujourd'hui).</div>
+          <div style="margin-top:6px;font-size:0.95rem;">${extra}</div>
+        `;
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('sent');
+        icon.textContent = '👋';
+        label.textContent = 'ENVOYER MON PETIT COUCOU';
+        statusBox.className = 'proche-status-box';
+        statusBox.innerHTML = `Appuyez sur le grand bouton bleu pour prévenir votre famille que tout va bien (${todayCount}/${maxPerDay} aujourd'hui).`;
       }
 
-      if (Notification.permission === 'granted') {
-        const reg = await navigator.serviceWorker.ready;
-        const existingSub = await reg.pushManager.getSubscription();
-        if (existingSub) {
-          setPushActiveUI();
+      // Petit mot du jour si présent dans la réponse
+      if (state.daily_note_text) {
+        $('proche-note-card').classList.remove('hidden');
+        $('proche-note-label').textContent = `Petit mot de ${state.daily_note_author || 'la famille'}`;
+        $('proche-note-text').textContent = state.daily_note_text;
+        const readBtn = $('btn-mark-read');
+        if (state.daily_note_read_at) {
+          readBtn.disabled = true;
+          readBtn.textContent = `Lu à ${formatParisTime(state.daily_note_read_at)} ✓`;
+        } else {
+          readBtn.disabled = false;
+          readBtn.textContent = `J'ai lu ✓`;
         }
+      } else {
+        $('proche-note-card').classList.add('hidden');
       }
     }
 
-    async function enablePhoneNotifications() {
-      clearAlert();
-      const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    $('btn-send-coucou').addEventListener('click', async () => {
+      if (!procheToken) return;
+      const btn = $('btn-send-coucou');
+      btn.disabled = true;
+      showError('');
 
-      if (isIOS && !isStandalone) {
-        showAlert("Sur iPhone / iPad : 1) Appuyez sur Partager en bas de Safari. 2) Choisissez « Sur l'écran d'accueil ». 3) Ouvrez l'icône Petit Coucou sur votre écran puis appuyez ici pour activer les alertes.", true);
+      const { data, error } = await sb.rpc('send_proche_coucou', { p_token: procheToken });
+      if (error) {
+        showError(error.message);
+        await loadProcheState(procheToken);
+        return;
+      }
+      renderProcheState(data);
+    });
+
+    $('btn-mark-read').addEventListener('click', async () => {
+      if (!procheToken) return;
+      const btn = $('btn-mark-read');
+      btn.disabled = true;
+      const { error } = await sb.rpc('mark_proche_note_read', { p_token: procheToken });
+      if (error) {
+        showError(error.message);
+        btn.disabled = false;
+        return;
+      }
+      await loadProcheState(procheToken);
+    });
+
+    // ==========================
+    // MODE 2 : AUTH & INVITATION
+    // ==========================
+    $('tab-signup').addEventListener('click', () => {
+      $('tab-signup').classList.add('active');
+      $('tab-login').classList.remove('active');
+      $('form-signup').classList.remove('hidden');
+      $('form-login').classList.add('hidden');
+      showError('');
+    });
+
+    $('tab-login').addEventListener('click', () => {
+      $('tab-login').classList.add('active');
+      $('tab-signup').classList.remove('active');
+      $('form-login').classList.remove('hidden');
+      $('form-signup').classList.add('hidden');
+      showError('');
+    });
+
+    async function setupInviteBannerIfNeeded() {
+      if (!inviteToken) return;
+      const { data } = await sb.rpc('get_invite_info', { p_invite_token: inviteToken });
+      if (data && data.found) {
+        $('invite-banner').classList.remove('hidden');
+        $('invite-banner').innerHTML = `Vous êtes invité(e) à rejoindre le suivi de <strong>${data.loved_one_name}</strong> (${data.member_count}/${data.max_members} membres). Créez votre compte ou connectez-vous ci-dessous.`;
+        $('group-loved-one').classList.add('hidden');
+        $('signup-loved-name').required = false;
+        $('btn-signup').textContent = `Rejoindre l'espace de ${data.loved_one_name}`;
+      }
+    }
+
+    $('form-signup').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showError('');
+      const btn = $('btn-signup');
+      btn.disabled = true;
+
+      const ownerName = $('signup-owner-name').value.trim();
+      const lovedName = $('signup-loved-name').value.trim();
+      const email = $('signup-email').value.trim();
+      const password = $('signup-password').value;
+
+      const { data: authData, error: authErr } = await sb.auth.signUp({ email, password });
+      if (authErr) {
+        showError(authErr.message);
+        btn.disabled = false;
         return;
       }
 
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        showAlert("Ce navigateur ne prend pas en charge les notifications système.");
+      if (!authData.session) {
+        showError('Compte créé ! Vérifiez votre boîte e-mail pour confirmer votre adresse, puis connectez-vous.');
+        btn.disabled = false;
         return;
       }
 
-      el.enablePushBtn.disabled = true;
-      el.enablePushBtn.textContent = "Activation en cours...";
+      currentUser = authData.user;
+
+      if (inviteToken) {
+        const { error: joinErr } = await sb.rpc('join_household_by_invite', {
+          p_invite_token: inviteToken,
+          p_member_name: ownerName
+        });
+        if (joinErr) {
+          showError(joinErr.message);
+          btn.disabled = false;
+          return;
+        }
+        window.history.replaceState({}, '', baseUrl());
+      } else {
+        const { error: createErr } = await sb.rpc('create_household_for_user', {
+          p_owner_name: ownerName,
+          p_loved_one_name: lovedName
+        });
+        if (createErr) {
+          showError(createErr.message);
+          btn.disabled = false;
+          return;
+        }
+      }
+
+      await initFamilyMode();
+    });
+
+    $('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showError('');
+      const btn = $('btn-login');
+      btn.disabled = true;
+
+      const email = $('login-email').value.trim();
+      const password = $('login-password').value;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showError('Identifiants incorrects : ' + error.message);
+        btn.disabled = false;
+        return;
+      }
+
+      currentUser = data.user;
+
+      if (inviteToken) {
+        const defaultName = email.split('@')[0];
+        const { error: joinErr } = await sb.rpc('join_household_by_invite', {
+          p_invite_token: inviteToken,
+          p_member_name: defaultName
+        });
+        if (joinErr) {
+          showError(joinErr.message);
+          btn.disabled = false;
+          return;
+        }
+        window.history.replaceState({}, '', baseUrl());
+      }
+
+      await initFamilyMode();
+    });
+
+    // ==========================
+    // MODE 3 : ESPACE FAMILLE
+    // ==========================
+    async function initFamilyMode() {
+      document.body.classList.remove('proche-mode');
+      $('view-auth').classList.add('hidden');
+      $('view-proche').classList.add('hidden');
+
+      await loadFamilyData();
+      await checkPushState();
+      hideLoader();
+      $('view-family').classList.remove('hidden');
+    }
+
+    async function loadFamilyData() {
+      showError('');
+
+      // 1. Récupérer le foyer de l'utilisateur
+      let { data: households, error: hErr } = await sb
+        .from('households')
+        .select('*')
+        .order('created_at', { ascending: true })
+        .limit(1);
+
+      if (hErr) {
+        showError('Erreur de chargement du foyer : ' + hErr.message);
+        return;
+      }
+
+      // Si l'utilisateur n'a pas encore de foyer (ex. inscription interrompue)
+      if (!households || households.length === 0) {
+        const fallbackName = currentUser?.email ? currentUser.email.split('@')[0] : 'Compte principal';
+        await sb.rpc('create_household_for_user', {
+          p_owner_name: fallbackName,
+          p_loved_one_name: 'Mon proche'
+        });
+        const retry = await sb.from('households').select('*').limit(1);
+        households = retry.data || [];
+      }
+
+      currentHousehold = households[0];
+      if (!currentHousehold) return;
+
+      // 2. Récupérer les membres
+      const { data: members } = await sb
+        .from('family_members')
+        .select('*')
+        .eq('household_id', currentHousehold.id)
+        .order('is_primary', { ascending: false })
+        .order('created_at', { ascending: true });
+
+      currentMembers = members || [];
+
+      // 3. Récupérer les Petits Coucous des 7 derniers jours
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
+      const { data: checkIns } = await sb
+        .from('check_ins')
+        .select('*')
+        .eq('household_id', currentHousehold.id)
+        .gte('created_at', sevenDaysAgo)
+        .order('created_at', { ascending: false });
+
+      currentCheckIns = checkIns || [];
+
+      renderFamilyView();
+    }
+
+    function renderFamilyView() {
+      const h = currentHousehold;
+      $('family-loved-name').textContent = `Suivi de ${h.loved_one_name}`;
+      $('proche-link-name').textContent = h.loved_one_name;
+
+      // Badge essai / abonnement
+      const badge = $('family-plan-badge');
+      const trialEnd = new Date(h.trial_ends_at);
+      const now = new Date();
+      const daysLeft = Math.max(0, Math.ceil((trialEnd.getTime() - now.getTime()) / (24 * 3600 * 1000)));
+
+      if (h.is_paid) {
+        badge.className = 'badge badge-green';
+        badge.textContent = 'Formule Famille active (6 €/mois)';
+        $('subscription-text').textContent = 'Votre abonnement mensuel est actif (jusqu’à 4 membres).';
+        $('btn-subscribe').textContent = 'Abonnement actif ✓';
+        $('btn-subscribe').disabled = true;
+      } else if (daysLeft > 0) {
+        badge.className = 'badge badge-blue';
+        badge.textContent = `Essai gratuit : ${daysLeft} jour${daysLeft > 1 ? 's' : ''} restant${daysLeft > 1 ? 's' : ''}`;
+        $('subscription-text').textContent = `Profitez de votre mois offert. Ensuite, la formule passe à 6 €/mois pour toute la famille (jusqu’à 4 membres).`;
+      } else {
+        badge.className = 'badge badge-amber';
+        badge.textContent = 'Essai gratuit terminé';
+        $('subscription-text').textContent = 'Votre période gratuite de 30 jours est terminée. Activez la formule à 6 €/mois pour continuer.';
+      }
+
+      // Suivi du jour
+      const todayCheckIns = currentCheckIns.filter((c) => isParisToday(c.created_at));
+      const maxPerDay = h.max_per_day || 2;
+      const summaryEl = $('today-summary');
+
+      if (todayCheckIns.length === 0) {
+        summaryEl.className = 'alert alert-info';
+        summaryEl.innerHTML = `Pas encore de Petit Coucou reçu aujourd'hui (<strong>0/${maxPerDay}</strong>).`;
+      } else {
+        const latest = todayCheckIns[0];
+        const times = todayCheckIns.map((c) => formatParisTime(c.created_at)).reverse().join(' et ');
+        const nextAllowed = new Date(new Date(latest.created_at).getTime() + 8 * 3600 * 1000);
+        const nextInfo = todayCheckIns.length < maxPerDay
+          ? `Prochain envoi possible à <strong>${formatParisTime(nextAllowed.toISOString())}</strong>.`
+          : `Limite quotidienne de ${maxPerDay} envois atteinte.`;
+
+        summaryEl.className = 'alert alert-success';
+        summaryEl.innerHTML = `
+          <div>☀️ <strong>Petit Coucou reçu à ${times}</strong> (${todayCheckIns.length}/${maxPerDay})</div>
+          <div style="font-size:0.85rem;margin-top:4px;">${nextInfo}</div>
+        `;
+      }
+
+      // Lien privé Proche (sans bouton Tester)
+      const procheUrl = `${baseUrl()}?proche=${h.proche_token}`;
+      $('proche-url-box').textContent = procheUrl;
+
+      // Historique 7 jours
+      $('history-count-badge').textContent = `${currentCheckIns.length} envoi${currentCheckIns.length > 1 ? 's' : ''}`;
+      const historyList = $('history-list');
+      historyList.innerHTML = '';
+
+      if (currentCheckIns.length === 0) {
+        historyList.innerHTML = `<li class="history-item" style="color:var(--muted);">Aucun Petit Coucou sur les 7 derniers jours.</li>`;
+      } else {
+        currentCheckIns.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+          li.innerHTML = `
+            <span>👋 Petit Coucou envoyé</span>
+            <strong>${formatParisDateTime(item.created_at)}</strong>
+          `;
+          historyList.appendChild(li);
+        });
+      }
+
+      // Petit mot du jour (si la colonne existe sur la table households)
+      if ('daily_note_text' in h) {
+        $('section-daily-note').classList.remove('hidden');
+        const me = currentMembers.find((m) => m.user_id === currentUser?.id);
+        if (me && !$('note-author').value) {
+          $('note-author').value = me.name;
+        }
+        const statusEl = $('note-read-status');
+        if (h.daily_note_text) {
+          if (h.daily_note_read_at) {
+            statusEl.className = 'alert alert-success';
+            statusEl.innerHTML = `Message de <strong>${h.daily_note_author || 'la famille'}</strong> : « ${h.daily_note_text} »<br><strong>Lu par ${h.loved_one_name} à ${formatParisTime(h.daily_note_read_at)} ✓</strong>`;
+          } else {
+            statusEl.className = 'alert alert-info';
+            statusEl.innerHTML = `Message en cours (<strong>${h.daily_note_author || 'la famille'}</strong>) : « ${h.daily_note_text} »<br><em>Non lu pour le moment</em>`;
+          }
+        } else {
+          statusEl.className = 'alert alert-info';
+          statusEl.textContent = 'Aucun petit mot envoyé pour le moment.';
+        }
+      } else {
+        $('section-daily-note').classList.add('hidden');
+      }
+
+      // Membres (plafond 4)
+      const count = currentMembers.length;
+      $('members-count-badge').textContent = `${count}/4`;
+      const membersList = $('members-list');
+      membersList.innerHTML = '';
+
+      const isOwner = h.owner_id === currentUser?.id;
+
+      currentMembers.forEach((m) => {
+        const div = document.createElement('div');
+        div.className = 'member-item';
+        const roleLabel = m.is_primary ? ' · Compte principal' : '';
+        div.innerHTML = `
+          <div>
+            <strong>${m.name}</strong><span style="font-size:0.82rem;color:var(--muted);">${roleLabel}</span>
+          </div>
+        `;
+        if (isOwner && !m.is_primary) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-danger-link';
+          delBtn.textContent = 'Retirer';
+          delBtn.onclick = async () => {
+            await sb.from('family_members').delete().eq('id', m.id);
+            await loadFamilyData();
+          };
+          div.appendChild(delBtn);
+        }
+        membersList.appendChild(div);
+      });
+
+      if (count >= 4) {
+        $('invite-member-box').classList.add('hidden');
+        $('members-limit-alert').classList.remove('hidden');
+      } else {
+        $('invite-member-box').classList.remove('hidden');
+        $('members-limit-alert').classList.add('hidden');
+      }
+    }
+
+    $('btn-refresh-family').addEventListener('click', async () => {
+      const btn = $('btn-refresh-family');
+      btn.disabled = true;
+      await loadFamilyData();
+      btn.disabled = false;
+    });
+
+    $('btn-copy-proche').addEventListener('click', async () => {
+      if (!currentHousehold) return;
+      const url = `${baseUrl()}?proche=${currentHousehold.proche_token}`;
+      await navigator.clipboard.writeText(url);
+      const btn = $('btn-copy-proche');
+      btn.textContent = 'Lien Proche copié ✓';
+      setTimeout(() => {
+        btn.textContent = '📋 Copier le lien Proche';
+      }, 2500);
+    });
+
+    $('btn-copy-invite').addEventListener('click', async () => {
+      if (!currentHousehold) return;
+      const url = `${baseUrl()}?rejoindre=${currentHousehold.invite_token}`;
+      await navigator.clipboard.writeText(url);
+      const btn = $('btn-copy-invite');
+      btn.textContent = 'Lien d’invitation copié ✓';
+      setTimeout(() => {
+        btn.textContent = '🔗 Copier le lien d\'invitation famille';
+      }, 2500);
+    });
+
+    $('form-send-note').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentHousehold) return;
+      const author = $('note-author').value.trim();
+      const text = $('note-input').value.trim();
+      if (!text) return;
+
+      const btn = $('btn-send-note');
+      btn.disabled = true;
+
+      const { error } = await sb
+        .from('households')
+        .update({
+          daily_note_author: author,
+          daily_note_text: text,
+          daily_note_read_at: null
+        })
+        .eq('id', currentHousehold.id);
+
+      btn.disabled = false;
+      if (error) {
+        showError(error.message);
+        return;
+      }
+
+      $('note-input').value = '';
+      await loadFamilyData();
+    });
+
+    $('btn-subscribe').addEventListener('click', () => {
+      alert('Le paiement automatique par carte (Stripe) arrive très prochainement. Vous profitez actuellement de votre mois offert !');
+    });
+
+    $('btn-logout').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      currentUser = null;
+      currentHousehold = null;
+      $('view-family').classList.add('hidden');
+      $('view-auth').classList.remove('hidden');
+    });
+
+    // ==========================
+    // NOTIFICATIONS PUSH
+    // ==========================
+    async function checkPushState() {
+      if (!('Notification' in window) || !('PushManager' in window)) {
+        return;
+      }
+      if (!swRegistration) {
+        await registerServiceWorker();
+      }
+      if (!swRegistration) return;
+
+      const sub = await swRegistration.pushManager.getSubscription();
+      if (sub && Notification.permission === 'granted') {
+        const box = $('push-status-box');
+        box.className = 'alert alert-success';
+        box.textContent = 'Notifications système actives ✓';
+        box.classList.remove('hidden');
+        $('btn-enable-push').textContent = '🔔 Réactualiser l’alerte sur ce téléphone';
+        $('btn-test-push').classList.remove('hidden');
+      }
+    }
+
+    $('btn-enable-push').addEventListener('click', async () => {
+      showError('');
+      if (!('Notification' in window) || !('PushManager' in window)) {
+        showError('Sur iPhone, appuyez sur Partager → Sur l’écran d’accueil, puis ouvrez Petit Coucou depuis l’icône pour activer les notifications.');
+        return;
+      }
 
       try {
         const permission = await Notification.requestPermission();
         if (permission !== 'granted') {
-          showAlert("Autorisation refusée. Activez les notifications pour Petit Coucou dans les réglages de votre téléphone.");
-          el.enablePushBtn.disabled = false;
-          el.enablePushBtn.textContent = "Activer les alertes sur ce téléphone";
+          showError('Autorisation de notification refusée dans les réglages de votre navigateur.');
           return;
         }
 
-        const reg = await navigator.serviceWorker.register('./sw.js');
-        await navigator.serviceWorker.ready;
+        if (!swRegistration) {
+          await registerServiceWorker();
+        }
 
-        const subscription = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-        });
+        let sub = await swRegistration.pushManager.getSubscription();
+        if (!sub) {
+          sub = await swRegistration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        }
 
-        const subJson = subscription.toJSON();
-        const { error } = await db
-          .from('push_subscriptions')
-          .upsert({
-            household_id: state.household.id,
-            user_id: state.user.id,
+        const subJson = sub.toJSON();
+        const { error } = await sb.from('push_subscriptions').upsert(
+          {
+            household_id: currentHousehold.id,
+            user_id: currentUser.id,
             endpoint: subJson.endpoint,
             p256dh: subJson.keys.p256dh,
             auth: subJson.keys.auth
-          }, { onConflict: 'endpoint' });
+          },
+          { onConflict: 'endpoint' }
+        );
 
         if (error) {
-          showAlert(`Enregistrement impossible : ${error.message}`);
-          el.enablePushBtn.disabled = false;
-          el.enablePushBtn.textContent = "Activer les alertes sur ce téléphone";
+          showError('Erreur d’enregistrement Push : ' + error.message);
           return;
         }
 
-        el.enablePushBtn.disabled = false;
-        setPushActiveUI();
+        await checkPushState();
       } catch (err) {
-        showAlert(`Erreur notification : ${err.message || err}`);
-        el.enablePushBtn.disabled = false;
-        el.enablePushBtn.textContent = "Activer les alertes sur ce téléphone";
+        showError('Impossible d’activer les notifications : ' + (err.message || err));
       }
-    }
+    });
 
-    async function sendTestPush() {
-      clearAlert();
-      el.testPushBtn.disabled = true;
-      el.testPushBtn.textContent = 'Envoi du test...';
+    $('btn-test-push').addEventListener('click', async () => {
+      const btn = $('btn-test-push');
+      btn.disabled = true;
+      btn.textContent = 'Envoi du test...';
+      showError('');
 
-      const { data, error } = await db.functions.invoke('notify-coucou', {
-        body: { test_user_id: state.user.id }
+      const { error } = await sb.functions.invoke('notify-coucou', {
+        body: { test_user_id: currentUser.id }
       });
 
-      el.testPushBtn.disabled = false;
-      el.testPushBtn.textContent = 'Envoyer une notification test';
-
+      btn.disabled = false;
+      btn.textContent = 'Envoyer une notification test';
       if (error) {
-        showAlert(`Erreur test notification : ${error.message}`);
-        return;
+        showError('Erreur lors du test Push : ' + error.message);
       }
+    });
 
-      if (data && data.sent > 0) {
-        showAlert('Notification test envoyée ! Regardez la bannière en haut de votre écran.', true);
-      } else {
-        showAlert("Aucun appareil enregistré. Appuyez d'abord sur « Activer les alertes sur ce téléphone ».");
+    // ==========================
+    // MENTIONS LÉGALES (MODALE)
+    // ==========================
+    const LEGAL_TEXTS = {
+      mentions: {
+        title: 'Mentions légales',
+        body: `
+          <p><strong>Éditeur du service :</strong> Petit Coucou (éditeur indépendant, France).</p>
+          <p style="margin-top:8px;"><strong>Contact :</strong> contact@petitcoucou.fr</p>
+          <p style="margin-top:8px;"><strong>Hébergement :</strong> GitHub Pages (GitHub, Inc.) et infrastructure de base de données sécurisée Supabase (Union Européenne).</p>
+        `
+      },
+      cgu: {
+        title: 'Conditions Générales (CGU & CGV)',
+        body: `
+          <p><strong>Objet :</strong> Petit Coucou permet à une personne (le Proche) d'envoyer jusqu'à 2 signaux quotidiens espacés de 8 heures vers son Espace Famille (jusqu'à 4 membres rattachés).</p>
+          <p style="margin-top:8px;"><strong>Tarifs :</strong> Essai gratuit de 30 jours sans engagement, puis abonnement mensuel de 6 € TTC/mois par foyer (4 membres maximum), résiliable à tout moment.</p>
+          <p style="margin-top:8px;"><strong>Limitation :</strong> Petit Coucou n'est pas un dispositif médical ni une téléassistance. En cas d'urgence, composez le 15 ou le 112.</p>
+        `
+      },
+      rgpd: {
+        title: 'Politique de confidentialité (RGPD)',
+        body: `
+          <p><strong>Données collectées :</strong> Prénoms saisis, adresse e-mail des membres de la famille, horodatage des Petits Coucous (conservés 7 jours glissants) et jetons techniques de notification push.</p>
+          <p style="margin-top:8px;"><strong>Sécurité & droits :</strong> Vos données sont strictement cloisonnées par foyer, ne sont jamais revendues et peuvent être supprimées sur simple demande à contact@petitcoucou.fr.</p>
+        `
       }
-    }
+    };
 
-    function showOnlyView(viewName) {
-      el.viewAuth.classList.add('hidden');
-      el.viewProche.classList.add('hidden');
-      el.viewFamille.classList.add('hidden');
-
-      if (viewName === 'proche') {
-        el.appHeader.classList.add('centered');
-        el.logoutBtn.classList.add('hidden');
-        el.legalFooter.classList.add('hidden');
-        el.viewProche.classList.remove('hidden');
-      } else if (viewName === 'famille') {
-        el.appHeader.classList.remove('centered');
-        el.logoutBtn.classList.remove('hidden');
-        el.legalFooter.classList.remove('hidden');
-        el.viewFamille.classList.remove('hidden');
-      } else {
-        el.appHeader.classList.add('centered');
-        el.logoutBtn.classList.add('hidden');
-        el.legalFooter.classList.remove('hidden');
-        el.viewAuth.classList.remove('hidden');
-      }
-    }
-
-    // --- MODE 1 : ESPACE PROCHE ---
-    async function initProcheView() {
-      showOnlyView('proche');
-      clearAlert();
-
-      const { data: { session } } = await db.auth.getSession();
-      if (IS_TEST_MODE || (session && session.user)) {
-        el.backToFamilleBtn.classList.remove('hidden');
-      }
-
-      const { data, error } = await db.rpc('get_proche_state', { p_token: PROCHE_TOKEN });
-      if (error) {
-        showAlert(`Impossible de charger votre espace : ${error.message}`);
-        return;
-      }
-      if (!data || !data.found) {
-        showAlert('Ce lien Petit Coucou est invalide ou a expiré.');
-        el.procheGreeting.textContent = 'Lien invalide';
-        el.procheCounterPill.textContent = '—';
-        return;
-      }
-
-      state.procheData = data;
-      renderProcheUI();
-      el.syncFooter.textContent = `Connecté • ${formatTimeOnly(new Date().toISOString())}`;
-    }
-
-    function renderProcheUI() {
-      const d = state.procheData;
-      if (!d) return;
-
-      el.procheGreeting.textContent = `Bonjour ${d.loved_one_name} ☀️`;
-      el.procheCounterPill.textContent = `Aujourd'hui : ${d.today_count}/${d.max_per_day}`;
-      el.procheCounterPill.className = d.today_count > 0 ? 'pill ok' : 'pill';
-
-      if (!d.is_active) {
-        el.sendCoucouBtn.disabled = true;
-        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">⏸️</span><span>ABONNEMENT<br>À RENOUVELER</span>';
-        el.procheCooldown.textContent = "L'abonnement familial doit être activé dans l'Espace Famille.";
-        return;
-      }
-
-      let msRemaining = 0;
-      if (d.last_created_at) {
-        const elapsed = Date.now() - new Date(d.last_created_at).getTime();
-        const cooldownMs = COOLDOWN_HOURS * 60 * 60 * 1000;
-        if (elapsed < cooldownMs) {
-          msRemaining = cooldownMs - elapsed;
-        }
-      }
-
-      if (d.today_count >= d.max_per_day) {
-        el.sendCoucouBtn.disabled = true;
-        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">✓</span><span>PETITS COUCOUS<br>ENVOYÉS</span>';
-        el.procheCooldown.textContent = `Les ${d.max_per_day} Petits Coucous du jour ont bien été envoyés.`;
-      } else if (msRemaining > 0) {
-        el.sendCoucouBtn.disabled = true;
-        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">✓</span><span>PETIT COUCOU<br>ENVOYÉ</span>';
-        el.procheCooldown.textContent = `Prochain envoi possible dans ${formatRemaining(msRemaining)} (délai de ${COOLDOWN_HOURS} h).`;
-      } else {
-        el.sendCoucouBtn.disabled = false;
-        el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">👋</span><span>ENVOYER MON<br>PETIT COUCOU</span>';
-        el.procheCooldown.textContent = '';
-      }
-    }
-
-    async function handleSendProcheCoucou() {
-      el.sendCoucouBtn.disabled = true;
-      el.sendCoucouBtn.innerHTML = '<span class="big-btn-icon">⏳</span><span>ENVOI EN COURS...</span>';
-      clearAlert();
-
-      const { data, error } = await db.rpc('send_proche_coucou', { p_token: PROCHE_TOKEN });
-      if (error) {
-        showAlert(error.message);
-        renderProcheUI();
-        return;
-      }
-
-      state.procheData = data;
-      renderProcheUI();
-      el.syncFooter.textContent = `Petit Coucou envoyé à ${formatTimeOnly(new Date().toISOString())}`;
-    }
-
-    // --- MODE 2 : AUTHENTIFICATION ---
-    async function initAuthView() {
-      showOnlyView('auth');
-
-      if (INVITE_TOKEN) {
-        el.lovedOneFieldGroup.classList.add('hidden');
-        el.signupLovedOneName.required = false;
-        el.signupSubmitBtn.textContent = "Rejoindre l'espace famille";
-
-        const { data } = await db.rpc('get_invite_info', { p_invite_token: INVITE_TOKEN });
-        if (data && data.found) {
-          el.inviteBanner.textContent = `Invitation pour rejoindre l'espace famille de ${data.loved_one_name} (${data.member_count}/${data.max_members} membres).`;
-          el.inviteBanner.classList.add('show');
-        } else {
-          showAlert("Ce lien d'invitation est invalide ou a expiré.");
-        }
-      }
-    }
-
-    async function handleSignup(e) {
-      e.preventDefault();
-      clearAlert();
-
-      const ownerName = el.signupOwnerName.value.trim();
-      const lovedOneName = el.signupLovedOneName.value.trim();
-      const email = el.signupEmail.value.trim();
-      const password = el.signupPassword.value;
-
-      if (!ownerName || (!INVITE_TOKEN && !lovedOneName)) return;
-
-      el.signupSubmitBtn.disabled = true;
-      el.signupSubmitBtn.textContent = 'Création en cours...';
-
-      localStorage.setItem('pc_pending_profile', JSON.stringify({
-        ownerName,
-        lovedOneName,
-        inviteToken: INVITE_TOKEN || null
-      }));
-
-      const { data, error } = await db.auth.signUp({ email, password });
-
-      el.signupSubmitBtn.disabled = false;
-      el.signupSubmitBtn.textContent = INVITE_TOKEN ? "Rejoindre l'espace famille" : 'Démarrer mon mois gratuit';
-
-      if (error) {
-        showAlert(`Inscription impossible : ${error.message}`);
-        return;
-      }
-
-      if (!data.session) {
-        showAlert('Compte créé ! Vérifiez vos e-mails pour confirmer votre adresse, puis connectez-vous.', true);
-        switchAuthTab('login');
-        return;
-      }
-
-      await ensureHouseholdAndLoad(data.user);
-    }
-
-    async function handleLogin(e) {
-      e.preventDefault();
-      clearAlert();
-
-      const email = el.loginEmail.value.trim();
-      const password = el.loginPassword.value;
-
-      el.loginSubmitBtn.disabled = true;
-      el.loginSubmitBtn.textContent = 'Connexion...';
-
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
-
-      el.loginSubmitBtn.disabled = false;
-      el.loginSubmitBtn.textContent = 'Accéder à mon Espace Famille';
-
-      if (error) {
-        showAlert(`Connexion impossible : ${error.message}`);
-        return;
-      }
-
-      await ensureHouseholdAndLoad(data.user);
-    }
-
-    // --- MODE 3 : ESPACE FAMILLE ---
-    async function ensureHouseholdAndLoad(user) {
-      state.user = user;
-      clearAlert();
-
-      let { data: households, error: hErr } = await db
-        .from('households')
-        .select('*')
-        .limit(1);
-
-      if (hErr) {
-        showAlert(`Erreur chargement foyer : ${hErr.message}`);
-        return;
-      }
-
-      if (!households || households.length === 0) {
-        let pending = null;
-        try {
-          pending = JSON.parse(localStorage.getItem('pc_pending_profile') || 'null');
-        } catch (_) {}
-
-        const inviteToUse = INVITE_TOKEN || (pending && pending.inviteToken);
-
-        if (inviteToUse) {
-          const memberName = (pending && pending.ownerName) || user.email.split('@')[0];
-          const { error: joinErr } = await db.rpc('join_household_by_invite', {
-            p_invite_token: inviteToUse,
-            p_member_name: memberName
-          });
-          if (joinErr) {
-            showAlert(joinErr.message);
-            showOnlyView('auth');
-            return;
-          }
-        } else {
-          const ownerName = (pending && pending.ownerName) || user.email.split('@')[0];
-          const lovedOneName = (pending && pending.lovedOneName) || 'Mon proche';
-          const { error: createErr } = await db.rpc('create_household_for_user', {
-            p_owner_name: ownerName,
-            p_loved_one_name: lovedOneName
-          });
-          if (createErr) {
-            showAlert(`Erreur création foyer : ${createErr.message}`);
-            return;
-          }
-        }
-
-        localStorage.removeItem('pc_pending_profile');
-        const res = await db.from('households').select('*').limit(1);
-        households = res.data || [];
-      } else if (INVITE_TOKEN) {
-        const memberName = user.email.split('@')[0];
-        await db.rpc('join_household_by_invite', {
-          p_invite_token: INVITE_TOKEN,
-          p_member_name: memberName
-        });
-        const res = await db.from('households').select('*').limit(1);
-        households = res.data || [];
-      }
-
-      state.household = households[0];
-      await loadFamilleData();
-      await updatePushUIState();
-
-      if (!state.pollTimer) {
-        state.pollTimer = setInterval(loadFamilleData, 30000);
-      }
-    }
-
-    async function loadFamilleData() {
-      if (!state.household) return;
-      showOnlyView('famille');
-
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-
-      const [{ data: checkIns, error: ciErr }, { data: members, error: mErr }] = await Promise.all([
-        db.from('check_ins')
-          .select('*')
-          .eq('household_id', state.household.id)
-          .gte('created_at', sevenDaysAgo)
-          .order('created_at', { ascending: false }),
-        db.from('family_members')
-          .select('*')
-          .eq('household_id', state.household.id)
-          .order('is_primary', { ascending: false })
-          .order('id', { ascending: true })
-      ]);
-
-      if (ciErr || mErr) return;
-
-      state.weekCheckIns = checkIns || [];
-      state.members = members || [];
-
-      renderFamilleUI();
-      el.syncFooter.textContent = `Synchronisé à ${formatTimeOnly(new Date().toISOString())}`;
-    }
-
-    function renderFamilleUI() {
-      const h = state.household;
-      if (!h) return;
-
-      const procheUrl = `${getBaseUrl()}?proche=${h.proche_token}`;
-      el.shareLovedOneName.textContent = h.loved_one_name;
-      el.shareLovedOneName2.textContent = h.loved_one_name;
-      el.openProcheLinkBtn.href = `${procheUrl}&test=1`;
-
-      const maxPerDay = Number(h.max_per_day) || 2;
-      const todayCheckIns = state.weekCheckIns.filter(c => isSameLocalDay(c.created_at));
-      const todayCount = todayCheckIns.length;
-
-      const lastCheckIn = state.weekCheckIns[0] || null;
-      let msRemaining = 0;
-      if (lastCheckIn) {
-        const elapsed = Date.now() - new Date(lastCheckIn.created_at).getTime();
-        const cooldownMs = COOLDOWN_HOURS * 60 * 60 * 1000;
-        if (elapsed < cooldownMs) {
-          msRemaining = cooldownMs - elapsed;
-        }
-      }
-
-      el.familleCounterPill.textContent = `${todayCount}/${maxPerDay}`;
-      el.familleCounterPill.className = todayCount > 0 ? 'pill ok' : 'pill';
-
-      if (todayCount === 0) {
-        el.familleTodayBanner.textContent = `Pas encore d'envoi aujourd'hui (0/${maxPerDay})`;
-        el.familleTodayBanner.className = 'status-banner';
-      } else {
-        const times = todayCheckIns
-          .slice()
-          .reverse()
-          .map(c => formatTimeOnly(c.created_at))
-          .join(' et ');
-        el.familleTodayBanner.textContent = `Petit Coucou reçu aujourd'hui à ${times} (${todayCount}/${maxPerDay}) ✓`;
-        el.familleTodayBanner.className = 'status-banner sent';
-      }
-
-      if (todayCount >= maxPerDay) {
-        el.familleCooldownInfo.textContent = `Limite quotidienne atteinte (${maxPerDay}/${maxPerDay}).`;
-      } else if (msRemaining > 0) {
-        el.familleCooldownInfo.textContent = `Délai de sécurité actif : prochain envoi possible dans ${formatRemaining(msRemaining)}.`;
-      } else {
-        el.familleCooldownInfo.textContent = `Prochain Petit Coucou disponible immédiatement (espacement de ${COOLDOWN_HOURS} h).`;
-      }
-
-      const totalWeek = state.weekCheckIns.length;
-      el.historyCountLabel.textContent = `${totalWeek} ${totalWeek > 1 ? 'envois' : 'envoi'}`;
-      el.historyList.innerHTML = '';
-
-      if (totalWeek === 0) {
-        const li = document.createElement('li');
-        li.className = 'list-item';
-        li.style.color = 'var(--muted)';
-        li.textContent = 'Aucun Petit Coucou enregistré sur les 7 derniers jours.';
-        el.historyList.appendChild(li);
-      } else {
-        state.weekCheckIns.forEach(item => {
-          const li = document.createElement('li');
-          li.className = 'list-item';
-          const left = document.createElement('span');
-          left.textContent = `👋 Petit Coucou de ${h.loved_one_name}`;
-          const right = document.createElement('strong');
-          right.textContent = formatDateTime(item.created_at);
-          li.appendChild(left);
-          li.appendChild(right);
-          el.historyList.appendChild(li);
-        });
-      }
-
-      const memberCount = state.members.length;
-      el.membersCounterPill.textContent = `${memberCount}/${MAX_MEMBERS_PER_PLAN}`;
-      el.memberList.innerHTML = '';
-
-      state.members.forEach(m => {
-        const li = document.createElement('li');
-        li.className = 'list-item';
-        const left = document.createElement('span');
-        left.textContent = m.is_primary ? `${m.name} · Compte principal` : m.name;
-        li.appendChild(left);
-
-        if (!m.is_primary && h.owner_id === state.user.id) {
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'btn btn-outline btn-sm';
-          delBtn.textContent = 'Retirer';
-          delBtn.onclick = () => removeMember(m.id);
-          li.appendChild(delBtn);
-        }
-        el.memberList.appendChild(li);
+    document.querySelectorAll('[data-legal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-legal');
+        const info = LEGAL_TEXTS[key];
+        if (!info) return;
+        $('legal-modal-title').textContent = info.title;
+        $('legal-modal-body').innerHTML = info.body;
+        $('legal-modal').classList.remove('hidden');
       });
+    });
 
-      if (memberCount >= MAX_MEMBERS_PER_PLAN) {
-        el.addMemberBtn.disabled = true;
-        el.newMemberInput.disabled = true;
-        el.copyInviteLinkBtn.disabled = true;
-        el.memberLimitMsg.textContent = `Plafond atteint (${MAX_MEMBERS_PER_PLAN} membres max par abonnement). Reprenez un abonnement supplémentaire au-delà de 4 membres.`;
-      } else {
-        el.addMemberBtn.disabled = false;
-        el.newMemberInput.disabled = false;
-        el.copyInviteLinkBtn.disabled = false;
-        el.memberLimitMsg.textContent = '';
+    $('btn-close-legal').addEventListener('click', () => {
+      $('legal-modal').classList.add('hidden');
+    });
+
+    $('legal-modal').addEventListener('click', (e) => {
+      if (e.target === $('legal-modal')) {
+        $('legal-modal').classList.add('hidden');
       }
+    });
 
-      const msTrialLeft = new Date(h.trial_ends_at).getTime() - Date.now();
-      const daysTrialLeft = Math.max(0, Math.ceil(msTrialLeft / (24 * 60 * 60 * 1000)));
+    // ==========================
+    // DÉMARRAGE DE L'APPLICATION
+    // ==========================
+    (async function boot() {
+      await registerServiceWorker();
 
-      if (h.is_paid) {
-        el.trialStatusTitle.textContent = `Abonnement Famille actif (6 €/mois — ${memberCount}/${MAX_MEMBERS_PER_PLAN} membres)`;
-        el.planDetails.textContent = 'Votre espace famille et le lien de votre proche sont actifs sans interruption.';
-        el.togglePlanBtn.textContent = 'Abonnement actif ✓';
-      } else if (daysTrialLeft > 0) {
-        el.trialStatusTitle.textContent = `Essai gratuit actif : ${daysTrialLeft} jour${daysTrialLeft > 1 ? 's' : ''} restant${daysTrialLeft > 1 ? 's' : ''}`;
-        el.planDetails.textContent = `Ensuite 6 €/mois dès le 1er membre jusqu'à ${MAX_MEMBERS_PER_PLAN} membres maximum (reprise d'abonnement requise au-delà de 4 membres).`;
-        el.togglePlanBtn.textContent = "Activer l'abonnement (6 €/mois)";
-      } else {
-        el.trialStatusTitle.textContent = 'Période gratuite d’1 mois terminée';
-        el.planDetails.textContent = 'Activez la formule Famille à 6 €/mois (jusqu’à 4 membres) pour réactiver les Petits Coucous.';
-        el.togglePlanBtn.textContent = "Activer l'abonnement (6 €/mois)";
-      }
-    }
-
-    async function addMember() {
-      const name = el.newMemberInput.value.trim();
-      if (!name || state.members.length >= MAX_MEMBERS_PER_PLAN) return;
-
-      el.addMemberBtn.disabled = true;
-      clearAlert();
-
-      const { error } = await db
-        .from('family_members')
-        .insert({
-          household_id: state.household.id,
-          name,
-          is_primary: false
-        });
-
-      el.addMemberBtn.disabled = false;
-
-      if (error) {
-        showAlert(`Ajout impossible : ${error.message}`);
+      // Si le lien contient ?proche=..., on verrouille exclusivement sur l'Espace Proche
+      if (procheToken) {
+        await initProcheMode(procheToken);
         return;
       }
 
-      el.newMemberInput.value = '';
-      await loadFamilleData();
-    }
-
-    async function removeMember(memberId) {
-      clearAlert();
-      const { error } = await db
-        .from('family_members')
-        .delete()
-        .eq('id', memberId);
-
-      if (error) {
-        showAlert(`Suppression impossible : ${error.message}`);
-        return;
-      }
-
-      await loadFamilleData();
-    }
-
-    async function toggleSubscription() {
-      if (!state.household) return;
-      clearAlert();
-
-      const { data, error } = await db
-        .from('households')
-        .update({ is_paid: !state.household.is_paid })
-        .eq('id', state.household.id)
-        .select()
-        .single();
-
-      if (error) {
-        showAlert(`Mise à jour abonnement impossible : ${error.message}`);
-        return;
-      }
-
-      state.household = data;
-      renderFamilleUI();
-    }
-
-    function switchAuthTab(tab) {
-      clearAlert();
-      if (tab === 'signup') {
-        el.authTabSignup.classList.add('active');
-        el.authTabLogin.classList.remove('active');
-        el.signupForm.classList.remove('hidden');
-        el.loginForm.classList.add('hidden');
+      const { data } = await sb.auth.getSession();
+      if (data?.session?.user) {
+        currentUser = data.session.user;
+        if (inviteToken) {
+          const defaultName = currentUser.email ? currentUser.email.split('@')[0] : 'Membre';
+          await sb.rpc('join_household_by_invite', {
+            p_invite_token: inviteToken,
+            p_member_name: defaultName
+          });
+          window.history.replaceState({}, '', baseUrl());
+        }
+        await initFamilyMode();
       } else {
-        el.authTabLogin.classList.add('active');
-        el.authTabSignup.classList.remove('active');
-        el.loginForm.classList.remove('hidden');
-        el.signupForm.classList.add('hidden');
+        await setupInviteBannerIfNeeded();
+        hideLoader();
+        $('view-auth').classList.remove('hidden');
       }
-    }
-
-    // Événements
-    el.authTabSignup.addEventListener('click', () => switchAuthTab('signup'));
-    el.authTabLogin.addEventListener('click', () => switchAuthTab('login'));
-    el.signupForm.addEventListener('submit', handleSignup);
-    el.loginForm.addEventListener('submit', handleLogin);
-    el.sendCoucouBtn.addEventListener('click', handleSendProcheCoucou);
-    el.backToFamilleBtn.addEventListener('click', () => {
-      window.location.href = getBaseUrl();
-    });
-    el.enablePushBtn.addEventListener('click', enablePhoneNotifications);
-    el.testPushBtn.addEventListener('click', sendTestPush);
-    el.refreshBtn.addEventListener('click', loadFamilleData);
-    el.addMemberBtn.addEventListener('click', addMember);
-    el.togglePlanBtn.addEventListener('click', toggleSubscription);
-
-    el.copyProcheLinkBtn.addEventListener('click', () => {
-      if (!state.household) return;
-      const url = `${getBaseUrl()}?proche=${state.household.proche_token}`;
-      copyToClipboard(url, el.copyProcheLinkBtn, 'Lien Proche copié ✓');
-    });
-
-    el.copyInviteLinkBtn.addEventListener('click', () => {
-      if (!state.household) return;
-      const url = `${getBaseUrl()}?rejoindre=${state.household.invite_token}`;
-      copyToClipboard(url, el.copyInviteLinkBtn, 'Lien invitation copié ✓');
-    });
-
-    el.logoutBtn.addEventListener('click', async () => {
-      if (state.pollTimer) clearInterval(state.pollTimer);
-      await db.auth.signOut();
-      state.user = null;
-      state.household = null;
-      window.location.href = getBaseUrl();
-    });
-
-    document.querySelectorAll('[data-legal]').forEach(btn => {
-      btn.addEventListener('click', () => openLegalModal(btn.getAttribute('data-legal')));
-    });
-    el.closeLegalModalBtn.addEventListener('click', closeLegalModal);
-    el.legalModal.addEventListener('click', (e) => {
-      if (e.target === el.legalModal) closeLegalModal();
-    });
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
-
-      if (PROCHE_TOKEN) {
-        await initProcheView();
-        return;
-      }
-
-      const { data: { session } } = await db.auth.getSession();
-      if (session && session.user) {
-        await ensureHouseholdAndLoad(session.user);
-      } else {
-        await initAuthView();
-      }
-    });
+    })();
   </script>
 </body>
 </html>
