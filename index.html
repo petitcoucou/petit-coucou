@@ -617,7 +617,7 @@
         </div>
       </section>
 
-      <!-- Bloc 2 : Historique des 7 derniers jours -->
+      <!-- Bloc 2 : Historique des 7 derniers jours (dernier envoi + Voir les précédents) -->
       <section class="card">
         <div class="card-title">
           <span>Historique des 7 derniers jours</span>
@@ -625,6 +625,9 @@
         </div>
         <p class="card-desc">Les Petits Coucous de plus de 7 jours disparaissent automatiquement.</p>
         <ul id="history-list" class="history-list"></ul>
+        <button type="button" id="btn-toggle-history" class="btn btn-secondary btn-sm hidden" style="width:100%;margin-top:10px;">
+          Voir les précédents
+        </button>
       </section>
 
       <!-- Bloc 3 : Petit mot du jour (si actif sur le foyer) -->
@@ -764,6 +767,7 @@
     let currentHousehold = null;
     let currentMembers = [];
     let currentCheckIns = [];
+    let historyExpanded = false;
     let swRegistration = null;
 
     const $ = (id) => document.getElementById(id);
@@ -1219,15 +1223,18 @@
       const procheUrl = `${baseUrl()}?proche=${h.proche_token}`;
       $('proche-url-box').textContent = procheUrl;
 
-      // Historique 7 jours
+      // Historique 7 jours (uniquement le dernier par défaut + bouton Voir les précédents)
       $('history-count-badge').textContent = `${currentCheckIns.length} envoi${currentCheckIns.length > 1 ? 's' : ''}`;
       const historyList = $('history-list');
+      const toggleHistoryBtn = $('btn-toggle-history');
       historyList.innerHTML = '';
 
       if (currentCheckIns.length === 0) {
         historyList.innerHTML = `<li class="history-item" style="color:var(--muted);">Aucun Petit Coucou sur les 7 derniers jours.</li>`;
+        toggleHistoryBtn.classList.add('hidden');
       } else {
-        currentCheckIns.forEach((item) => {
+        const visibleItems = historyExpanded ? currentCheckIns : currentCheckIns.slice(0, 1);
+        visibleItems.forEach((item) => {
           const li = document.createElement('li');
           li.className = 'history-item';
           li.innerHTML = `
@@ -1236,6 +1243,16 @@
           `;
           historyList.appendChild(li);
         });
+
+        const previousCount = currentCheckIns.length - 1;
+        if (previousCount > 0) {
+          toggleHistoryBtn.classList.remove('hidden');
+          toggleHistoryBtn.textContent = historyExpanded
+            ? 'Masquer les précédents ▲'
+            : `Voir les précédents (${previousCount}) ▼`;
+        } else {
+          toggleHistoryBtn.classList.add('hidden');
+        }
       }
 
       // Petit mot du jour (si la colonne existe sur la table households)
@@ -1301,6 +1318,11 @@
         $('members-limit-alert').classList.add('hidden');
       }
     }
+
+    $('btn-toggle-history').addEventListener('click', () => {
+      historyExpanded = !historyExpanded;
+      renderFamilyView();
+    });
 
     $('btn-refresh-family').addEventListener('click', async () => {
       const btn = $('btn-refresh-family');
@@ -1368,6 +1390,7 @@
       await sb.auth.signOut();
       currentUser = null;
       currentHousehold = null;
+      historyExpanded = false;
       $('view-family').classList.add('hidden');
       $('view-auth').classList.remove('hidden');
     });
