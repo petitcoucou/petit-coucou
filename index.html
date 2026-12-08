@@ -596,7 +596,7 @@
       </footer>
     </main>
 
-    <!-- VUE 2 : ESPACE FAMILLE UNIQUEMENT (AUCUN ACCÈS À L'ESPACE PROCHE) -->
+    <!-- VUE 2 : ESPACE FAMILLE UNIQUEMENT -->
     <main id="view-family" class="hidden">
       <div class="family-topbar">
         <div>
@@ -617,34 +617,7 @@
         </div>
       </section>
 
-      <!-- Bloc 2 : Lien privé Proche (Copier uniquement, sans bouton Tester) -->
-      <section class="card">
-        <div class="card-title">Lien privé pour <span id="proche-link-name">votre proche</span></div>
-        <p class="card-desc">
-          Ouvrez ce lien unique sur le téléphone ou la tablette de votre proche, puis ajoutez-le sur son écran d'accueil. Aucun mot de passe ne lui sera demandé.
-        </p>
-        <div id="proche-url-box" class="link-box"></div>
-        <button type="button" id="btn-copy-proche" class="btn btn-primary">
-          📋 Copier le lien Proche
-        </button>
-      </section>
-
-      <!-- Bloc 3 : Notifications Push téléphone -->
-      <section class="card">
-        <div class="card-title">Alertes sur ce téléphone</div>
-        <p class="card-desc">
-          Recevez une notification dès que votre proche appuie sur son bouton Petit Coucou (sur iPhone, ajoutez d'abord ce site sur l'écran d'accueil).
-        </p>
-        <div id="push-status-box" class="alert alert-info hidden"></div>
-        <button type="button" id="btn-enable-push" class="btn btn-secondary">
-          🔔 Activer les alertes sur ce téléphone
-        </button>
-        <button type="button" id="btn-test-push" class="btn btn-outline hidden" style="margin-top:8px;">
-          Envoyer une notification test
-        </button>
-      </section>
-
-      <!-- Bloc 4 : Historique des 7 derniers jours -->
+      <!-- Bloc 2 : Historique des 7 derniers jours -->
       <section class="card">
         <div class="card-title">
           <span>Historique des 7 derniers jours</span>
@@ -654,7 +627,7 @@
         <ul id="history-list" class="history-list"></ul>
       </section>
 
-      <!-- Bloc 5 : Petit mot du jour (si actif sur le foyer) -->
+      <!-- Bloc 3 : Petit mot du jour (si actif sur le foyer) -->
       <section id="section-daily-note" class="card hidden">
         <div class="card-title">Petit mot du jour</div>
         <p class="card-desc">Votre proche pourra appuyer sur « J'ai lu ✓ » dès réception.</p>
@@ -672,7 +645,7 @@
         </form>
       </section>
 
-      <!-- Bloc 6 : Membres de la famille (4 max) & Abonnement -->
+      <!-- Bloc 4 : Membres de la famille (4 max) & Abonnement -->
       <section class="card">
         <div class="card-title">
           <span>Membres de la famille</span>
@@ -702,6 +675,33 @@
         </div>
       </section>
 
+      <!-- Bloc 5 : Lien privé Proche (sous l'historique et les membres) -->
+      <section class="card">
+        <div class="card-title">Lien privé pour <span id="proche-link-name">votre proche</span></div>
+        <p class="card-desc">
+          Ouvrez ce lien unique sur le téléphone ou la tablette de votre proche, puis ajoutez-le sur son écran d'accueil. Aucun mot de passe ne lui sera demandé.
+        </p>
+        <div id="proche-url-box" class="link-box"></div>
+        <button type="button" id="btn-copy-proche" class="btn btn-primary">
+          📋 Copier le lien Proche
+        </button>
+      </section>
+
+      <!-- Bloc 6 : Notifications Push téléphone (sous l'historique et les membres) -->
+      <section class="card">
+        <div class="card-title">Alertes sur ce téléphone</div>
+        <p class="card-desc">
+          Recevez une notification dès que votre proche appuie sur son bouton Petit Coucou (sur iPhone, ajoutez d'abord ce site sur l'écran d'accueil).
+        </p>
+        <div id="push-status-box" class="alert alert-info hidden"></div>
+        <button type="button" id="btn-enable-push" class="btn btn-secondary">
+          🔔 Activer les alertes sur ce téléphone
+        </button>
+        <button type="button" id="btn-test-push" class="btn btn-outline hidden" style="margin-top:8px;">
+          Envoyer une notification test
+        </button>
+      </section>
+
       <!-- Formules légales en bas de l'Espace Famille -->
       <footer class="legal-footer">
         <p><strong>Formules légales :</strong> Petit Coucou est un service d'attention familiale quotidienne. Il ne constitue ni un dispositif médical, ni un service de téléassistance ou de secours. En cas d'urgence, appelez immédiatement le <strong>15</strong> ou le <strong>112</strong>.</p>
@@ -713,7 +713,7 @@
       </footer>
     </main>
 
-    <!-- VUE 3 : ESPACE PROCHE UNIQUEMENT (AUCUN BOUTON DE RETOUR VERS L'ESPACE FAMILLE) -->
+    <!-- VUE 3 : ESPACE PROCHE UNIQUEMENT -->
     <main id="view-proche" class="proche-wrapper hidden">
       <div id="proche-date" class="proche-date"></div>
       <h1 id="proche-greeting" class="proche-greeting">Bonjour</h1>
@@ -905,7 +905,6 @@
         return;
       }
 
-      const isSentToday = todayCount > 0 && isParisToday(state.last_created_at);
       const limitReached = todayCount >= maxPerDay;
       const inCooldown = cooldownRemainingMs > 0;
 
@@ -1120,7 +1119,6 @@
     async function loadFamilyData() {
       showError('');
 
-      // 1. Récupérer le foyer de l'utilisateur
       let { data: households, error: hErr } = await sb
         .from('households')
         .select('*')
@@ -1132,7 +1130,6 @@
         return;
       }
 
-      // Si l'utilisateur n'a pas encore de foyer (ex. inscription interrompue)
       if (!households || households.length === 0) {
         const fallbackName = currentUser?.email ? currentUser.email.split('@')[0] : 'Compte principal';
         await sb.rpc('create_household_for_user', {
@@ -1146,7 +1143,6 @@
       currentHousehold = households[0];
       if (!currentHousehold) return;
 
-      // 2. Récupérer les membres
       const { data: members } = await sb
         .from('family_members')
         .select('*')
@@ -1156,7 +1152,6 @@
 
       currentMembers = members || [];
 
-      // 3. Récupérer les Petits Coucous des 7 derniers jours
       const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
       const { data: checkIns } = await sb
         .from('check_ins')
@@ -1220,7 +1215,7 @@
         `;
       }
 
-      // Lien privé Proche (sans bouton Tester)
+      // Lien privé Proche
       const procheUrl = `${baseUrl()}?proche=${h.proche_token}`;
       $('proche-url-box').textContent = procheUrl;
 
@@ -1522,7 +1517,6 @@
     (async function boot() {
       await registerServiceWorker();
 
-      // Si le lien contient ?proche=..., on verrouille exclusivement sur l'Espace Proche
       if (procheToken) {
         await initProcheMode(procheToken);
         return;
