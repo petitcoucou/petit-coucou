@@ -676,7 +676,7 @@
         Votre parent ou grand-parent vit seul ? Chaque jour, il appuie sur un unique grand bouton sur son téléphone ou sa tablette pour vous dire que tout va bien.
       </p>
       <div class="hero-cta">
-        <button type="button" class="btn btn-primary" onclick="focusAuth('signup')">Créer mon espace (1 mois offert)</button>
+        <button type="button" class="btn btn-primary" onclick="focusAuth('signup')">Créer mon espace (3 mois offerts)</button>
         <button type="button" class="btn btn-secondary" onclick="focusAuth('login')">J’ai déjà un compte</button>
       </div>
     </section>
@@ -701,15 +701,15 @@
 
     <section class="landing-split">
       <div class="price-box">
-        <span class="pill-badge">Offre découverte</span>
-        <div class="price-tag">1 mois offert</div>
-        <p style="font-weight:700; color:var(--text);">puis 6 € / mois pour toute la famille</p>
+        <span class="pill-badge">Offre de lancement</span>
+        <div class="price-tag">3 mois offerts</div>
+        <p style="font-weight:700; color:var(--text);">puis 6 € / mois pour toute la famille (sans reconduction automatique)</p>
         <ul class="check-list">
+          <li>Aucune carte bancaire demandée à l’inscription</li>
           <li>Jusqu’à 2 Petits Coucous par jour (espacés de 8 h)</li>
           <li>Jusqu’à 4 membres de la famille connectés</li>
           <li>Notifications instantanées sur téléphone</li>
           <li>Historique clair des 7 derniers jours</li>
-          <li>Sans engagement, résiliable à tout moment</li>
         </ul>
       </div>
 
@@ -745,7 +745,7 @@
           </div>
 
           <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">
-            Créer mon espace (1 mois offert)
+            Créer mon espace (3 mois offerts)
           </button>
         </form>
       </div>
@@ -1084,7 +1084,7 @@
       } else if (currentInviteToken) {
         document.getElementById('auth-submit-btn').textContent = 'Rejoindre cet espace famille';
       } else {
-        document.getElementById('auth-submit-btn').textContent = 'Créer mon espace (1 mois offert)';
+        document.getElementById('auth-submit-btn').textContent = 'Créer mon espace (3 mois offerts)';
       }
     }
 
@@ -1372,7 +1372,7 @@
           month: 'long',
           year: 'numeric'
         });
-        planText.textContent = `Essai gratuit offert en cours (jusqu’au ${endDate}). Ensuite : 6 € / mois pour toute la famille.`;
+        planText.textContent = `Offre de lancement — 3 mois offerts en cours (jusqu’au ${endDate}). Aucune carte bancaire enregistrée : le passage à 6 € / mois se fera uniquement sur votre accord.`;
         subBtn.classList.remove('hidden');
       }
     }
@@ -1405,7 +1405,7 @@
     }
 
     function handleSubscribeClick() {
-      alert('Votre mois d’essai gratuit est actuellement actif. Le paiement sécurisé Stripe (6 €/mois) sera activé avant la fin de votre période offerte.');
+      alert('Votre offre de lancement (3 mois offerts) est actuellement active, sans aucun prélèvement automatique. Le paiement sécurisé Stripe (6 €/mois) sera disponible avant la fin de votre période offerte.');
     }
 
     function subscribeRealtimeCheckIns(householdId) {
@@ -1647,7 +1647,7 @@
         titleEl.textContent = 'Conditions Générales d’Utilisation et de Vente';
         bodyEl.innerHTML = `
           <p><strong>Objet :</strong> Petit Coucou permet à un proche d’envoyer jusqu’à 2 signaux quotidiens (« Petits Coucous ») espacés de 8 heures vers l’espace privé de sa famille (4 membres maximum).</p>
-          <p><strong>Tarifs :</strong> Les 30 premiers jours suivant la création du foyer sont offerts. Au-delà, l’abonnement mensuel est de 6 € TTC/mois, sans engagement de durée.</p>
+          <p><strong>Tarifs :</strong> Dans le cadre de l’offre de lancement, les 90 premiers jours (3 mois) suivant la création du foyer sont offerts, sans demande de carte bancaire ni reconduction automatique. Au-delà, l’abonnement mensuel est proposé à 6 € TTC/mois, sans engagement de durée.</p>
           <p><strong>Responsabilité :</strong> L’utilisateur reconnaît que l’envoi des notifications dépend de la connexion internet et des réglages de l’appareil du proche et des membres de la famille.</p>
         `;
       } else {
