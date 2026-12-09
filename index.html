@@ -9,13 +9,46 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Petit Coucou" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232563eb'/%3E%3Ctext x='256' y='340' font-size='260' text-anchor='middle'%3E%F0%9F%91%8B%3C/text%3E%3C/svg%3E" />
   <script>
-    if (!new URLSearchParams(window.location.search).has('proche')) {
-      const m = document.createElement('link');
-      m.rel = 'manifest';
-      m.href = './manifest.json';
-      document.head.appendChild(m);
-    }
+    (function () {
+      const isProche = new URLSearchParams(window.location.search).has('proche');
+      if (isProche) {
+        document.title = 'Petit Coucou';
+      } else {
+        const m = document.createElement('link');
+        m.rel = 'manifest';
+        m.href = './manifest.json';
+        document.head.appendChild(m);
+      }
+
+      try {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.font = '260px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('👋', 256, 275);
+        const pngUrl = c.toDataURL('image/png');
+
+        const iconPng = document.createElement('link');
+        iconPng.rel = 'icon';
+        iconPng.type = 'image/png';
+        iconPng.sizes = '512x512';
+        iconPng.href = pngUrl;
+        document.head.appendChild(iconPng);
+
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.sizes = '512x512';
+        appleIcon.href = pngUrl;
+        document.head.appendChild(appleIcon);
+      } catch (_) {}
+    })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
