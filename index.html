@@ -620,6 +620,13 @@
       font-weight: 700;
     }
 
+    .next-day-title {
+      font-size: clamp(1.25rem, 4.8vw, 1.5rem);
+      font-weight: 800;
+      color: #14532d;
+      margin-bottom: 6px;
+    }
+
     .countdown-label {
       font-size: 0.96rem;
       font-weight: 700;
@@ -1659,6 +1666,7 @@
     function clearProcheCountdown() {
       if (procheCountdownTimer) {
         clearInterval(procheCountdownTimer);
+        clearTimeout(procheCountdownTimer);
         procheCountdownTimer = null;
       }
     }
@@ -1767,12 +1775,24 @@
 
         const heureEnvoi = lastAt ? formatParisTime(lastAt) : '';
         if (dailyLimitReached) {
-          startProcheCountdown(
-            confirmBox,
-            '⏳ Prochain Petit Coucou demain dans :',
-            `Envoyé à ${heureEnvoi} — Vos ${maxPerDay} Petits Coucous du jour sont enregistrés.`,
-            getNextParisMidnightMs()
-          );
+          confirmBox.innerHTML = '';
+          const nextDayEl = document.createElement('div');
+          nextDayEl.className = 'next-day-title';
+          nextDayEl.textContent = '☀️ Prochain Petit Coucou demain matin';
+
+          const subEl = document.createElement('div');
+          subEl.className = 'countdown-sub';
+          subEl.textContent = `Envoyé à ${heureEnvoi} — Vos ${maxPerDay} Petits Coucous du jour sont bien enregistrés.`;
+
+          confirmBox.appendChild(nextDayEl);
+          confirmBox.appendChild(subEl);
+          confirmBox.classList.remove('hidden');
+
+          const msUntilMidnight = Math.max(1000, getNextParisMidnightMs() - Date.now() + 1000);
+          procheCountdownTimer = setTimeout(() => {
+            document.getElementById('proche-date').textContent = formatParisDate(new Date());
+            renderProcheScreen();
+          }, msUntilMidnight);
         } else {
           const nextTimeMs = lastAt.getTime() + 8 * 3600000;
           startProcheCountdown(
