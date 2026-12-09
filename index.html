@@ -620,6 +620,31 @@
       font-weight: 700;
     }
 
+    .countdown-label {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #166534;
+    }
+
+    .countdown-timer {
+      font-size: clamp(1.65rem, 6vw, 2.1rem);
+      font-weight: 800;
+      color: #14532d;
+      background: #ffffff;
+      border: 1px solid var(--success-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .countdown-sub {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #166534;
+    }
+
     /* Footer & Modal */
     .legal-footer {
       margin-top: 28px;
@@ -958,6 +983,7 @@
     let currentInviteToken = null;
     let procheToken = null;
     let procheState = null;
+    let procheCountdownTimer = null;
     let realtimeChannel = null;
     let historyExpanded = false;
     let familyInviteUrl = '';
@@ -1035,6 +1061,31 @@
       if (itemKey === todayKey) return `Aujourd’hui à ${timeStr}`;
       if (itemKey === yesterdayKey) return `Hier à ${timeStr}`;
       return `${formatParisShortDate(new Date(dateStr))} à ${timeStr}`;
+    }
+
+    function formatCountdown(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const hours = Math.floor(totalSec / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(hours)} h ${pad(minutes)} min ${pad(seconds)} s`;
+    }
+
+    function getNextParisMidnightMs() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Paris',
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      }).formatToParts(now);
+      const h = Number(parts.find((p) => p.type === 'hour').value) % 24;
+      const m = Number(parts.find((p) => p.type === 'minute').value);
+      const s = Number(parts.find((p) => p.type === 'second').value);
+      const secondsLeftToday = (23 - h) * 3600 + (59 - m) * 60 + (60 - s);
+      return now.getTime() + secondsLeftToday * 1000;
     }
 
     function urlBase64ToUint8Array(base64String) {
@@ -1605,9 +1656,58 @@
     }
 
     // --- ESPACE PROCHE ---
+    function clearProcheCountdown() {
+      if (procheCountdownTimer) {
+        clearInterval(procheCountdownTimer);
+        procheCountdownTimer = null;
+      }
+    }
+
+    function startProcheCountdown(confirmBox, labelText, subText, targetMs) {
+      clearProcheCountdown();
+
+      confirmBox.innerHTML = '';
+      const labelEl = document.createElement('div');
+      labelEl.className = 'countdown-label';
+      labelEl.textContent = labelText;
+
+      const timerEl = document.createElement('div');
+      timerEl.className = 'countdown-timer';
+
+      const subEl = document.createElement('div');
+      subEl.className = 'countdown-sub';
+      subEl.textContent = subText;
+
+      confirmBox.appendChild(labelEl);
+      confirmBox.appendChild(timerEl);
+      confirmBox.appendChild(subEl);
+      confirmBox.classList.remove('hidden');
+
+      const updateTick = () => {
+        const diff = targetMs - Date.now();
+        if (diff <= 0) {
+          clearProcheCountdown();
+          document.getElementById('proche-date').textContent = formatParisDate(new Date());
+          renderProcheScreen();
+          return;
+        }
+        timerEl.textContent = formatCountdown(diff);
+      };
+
+      updateTick();
+      procheCountdownTimer = setInterval(updateTick, 1000);
+    }
+
     async function initProcheView(token) {
       showView('view-proche');
       document.getElementById('proche-date').textContent = formatParisDate(new Date());
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && procheState) {
+          document.getElementById('proche-date').textContent = formatParisDate(new Date());
+          renderProcheScreen();
+        }
+      });
 
       try {
         const { data, error } = await sb.rpc('get_proche_state', { p_token: token });
@@ -1628,6 +1728,8 @@
     }
 
     function renderProcheScreen() {
+      clearProcheCountdown();
+
       const name = procheState.loved_one_name || 'Bonjour';
       document.getElementById('proche-greeting').textContent = `Bonjour ${name}`;
 
@@ -1647,14 +1749,14 @@
         return;
       }
 
-      const todayCount = Number(procheState.today_count || 0);
-      const maxPerDay = Number(procheState.max_per_day || 2);
       const lastAt = procheState.last_created_at ? new Date(procheState.last_created_at) : null;
+      const isTodayLast = Boolean(lastAt && getParisDayKey(lastAt) === getParisDayKey(new Date()));
+      const effectiveTodayCount = isTodayLast ? Number(procheState.today_count || 0) : 0;
+      const maxPerDay = Number(procheState.max_per_day || 2);
       const hoursSinceLast = lastAt ? (Date.now() - lastAt.getTime()) / 3600000 : 999;
 
-      const isTodayLast = lastAt && getParisDayKey(lastAt) === getParisDayKey(new Date());
       const inCooldown = isTodayLast && hoursSinceLast < 8;
-      const dailyLimitReached = todayCount >= maxPerDay;
+      const dailyLimitReached = effectiveTodayCount >= maxPerDay;
 
       if (dailyLimitReached || inCooldown) {
         btn.disabled = true;
@@ -1665,12 +1767,21 @@
 
         const heureEnvoi = lastAt ? formatParisTime(lastAt) : '';
         if (dailyLimitReached) {
-          confirmBox.textContent = `Petit Coucou envoyé à ${heureEnvoi} ! Vos ${maxPerDay} Petits Coucous du jour sont bien enregistrés. À demain !`;
+          startProcheCountdown(
+            confirmBox,
+            '⏳ Prochain Petit Coucou demain dans :',
+            `Envoyé à ${heureEnvoi} — Vos ${maxPerDay} Petits Coucous du jour sont enregistrés.`,
+            getNextParisMidnightMs()
+          );
         } else {
-          const nextTime = new Date(lastAt.getTime() + 8 * 3600000);
-          confirmBox.textContent = `Petit Coucou envoyé à ${heureEnvoi} ! Prochain envoi possible à partir de ${formatParisTime(nextTime)}.`;
+          const nextTimeMs = lastAt.getTime() + 8 * 3600000;
+          startProcheCountdown(
+            confirmBox,
+            '⏳ Prochain Petit Coucou possible dans :',
+            `Envoyé à ${heureEnvoi} — Disponible à partir de ${formatParisTime(new Date(nextTimeMs))}.`,
+            nextTimeMs
+          );
         }
-        confirmBox.classList.remove('hidden');
       } else {
         btn.disabled = false;
         btn.classList.remove('sent');
