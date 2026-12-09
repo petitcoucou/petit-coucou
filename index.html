@@ -492,18 +492,6 @@
       color: var(--text-light);
     }
 
-    .url-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      word-break: break-all;
-      margin-bottom: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
     /* Proche View */
     .proche-wrap {
       max-width: 500px;
@@ -821,11 +809,10 @@
       <div id="members-list" style="margin-bottom:14px;"></div>
 
       <div id="invite-family-box" style="margin-bottom:18px;">
-        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:8px;">
-          Partagez ce lien d’invitation avec les membres de votre famille (jusqu’à 4 personnes au total) :
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">
+          Partagez le lien d’invitation avec les membres de votre famille (jusqu’à 4 personnes au total) :
         </p>
-        <div id="family-invite-url" class="url-box"></div>
-        <button type="button" class="btn btn-soft btn-sm btn-full" onclick="copyText('family-invite-url', this)">
+        <button type="button" class="btn btn-soft btn-sm btn-full" onclick="copyLink(familyInviteUrl, this)">
           Copier le lien d’invitation famille
         </button>
       </div>
@@ -846,11 +833,10 @@
       <div class="section-title">
         <span>📱 Lien privé pour votre proche</span>
       </div>
-      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:10px;">
+      <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
         Ouvrez ce lien unique sur le téléphone ou la tablette de votre proche, puis ajoutez-le sur son écran d’accueil (<strong>Partager → Sur l’écran d’accueil</strong>). Aucun mot de passe n’est demandé.
       </p>
-      <div id="proche-share-url" class="url-box"></div>
-      <button type="button" class="btn btn-primary btn-sm btn-full" onclick="copyText('proche-share-url', this)">
+      <button type="button" class="btn btn-primary btn-sm btn-full" onclick="copyLink(procheShareUrl, this)">
         Copier le lien Proche
       </button>
     </div>
@@ -933,6 +919,8 @@
     let procheState = null;
     let realtimeChannel = null;
     let historyExpanded = false;
+    let familyInviteUrl = '';
+    let procheShareUrl = '';
 
     function getBaseUrl() {
       return window.location.origin + window.location.pathname;
@@ -1299,7 +1287,6 @@
         return;
       }
 
-      // Afficher uniquement le dernier Petit Coucou reçu par défaut
       container.appendChild(buildHistoryRow(checkIns[0]));
 
       if (checkIns.length > 1) {
@@ -1402,18 +1389,18 @@
 
     function renderShareLinks() {
       const base = getBaseUrl();
-      document.getElementById('family-invite-url').textContent = `${base}?rejoindre=${currentHousehold.invite_token}`;
-      document.getElementById('proche-share-url').textContent = `${base}?proche=${currentHousehold.proche_token}`;
+      familyInviteUrl = `${base}?rejoindre=${currentHousehold.invite_token}`;
+      procheShareUrl = `${base}?proche=${currentHousehold.proche_token}`;
     }
 
-    function copyText(elementId, btn) {
-      const text = document.getElementById(elementId).textContent.trim();
-      navigator.clipboard.writeText(text).then(() => {
+    function copyLink(url, btn) {
+      if (!url) return;
+      navigator.clipboard.writeText(url).then(() => {
         const old = btn.textContent;
         btn.textContent = 'Lien copié ✓';
         setTimeout(() => { btn.textContent = old; }, 2200);
       }).catch(() => {
-        alert('Copiez ce lien :\n' + text);
+        alert('Copiez ce lien :\n' + url);
       });
     }
 
