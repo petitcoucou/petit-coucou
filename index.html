@@ -160,9 +160,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .alert {
@@ -398,7 +398,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .pill-badge {
@@ -415,7 +415,7 @@
     }
 
     .section-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 800;
       margin-bottom: 12px;
       display: flex;
@@ -425,11 +425,11 @@
     }
 
     .status-banner {
-      padding: 18px;
+      padding: 16px;
       border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .status-banner.ok {
@@ -438,38 +438,41 @@
     }
 
     .status-banner h2 {
-      font-size: 1.2rem;
+      font-size: 1.16rem;
       margin-bottom: 4px;
     }
 
     .history-list {
       display: grid;
-      gap: 8px;
+      gap: 6px;
     }
 
     .history-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 11px 14px;
+      gap: 10px;
+      padding: 10px 13px;
       border-radius: 12px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      font-size: 0.93rem;
+      font-size: 0.91rem;
     }
 
-    .history-day {
+    .history-when {
       font-weight: 700;
-      text-transform: capitalize;
+      color: var(--text);
     }
 
-    .history-times {
+    .history-badge {
       color: var(--success);
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .history-empty {
       color: var(--text-light);
+      font-size: 0.91rem;
     }
 
     .member-row {
@@ -800,12 +803,12 @@
       <p id="today-quota-info" style="font-size:0.86rem; color:var(--text-light);"></p>
     </div>
 
-    <!-- 2. HISTORIQUE DES 7 DERNIERS JOURS -->
+    <!-- 2. HISTORIQUE DES 7 DERNIERS JOURS (COMPACT) -->
     <div class="card">
       <div class="section-title">
         <span>📅 Historique des 7 derniers jours</span>
       </div>
-      <div id="history-list" class="history-list"></div>
+      <div id="history-list"></div>
     </div>
 
     <!-- 3. MEMBRES DE LA FAMILLE & ABONNEMENT -->
@@ -929,6 +932,7 @@
     let procheToken = null;
     let procheState = null;
     let realtimeChannel = null;
+    let historyExpanded = false;
 
     function getBaseUrl() {
       return window.location.origin + window.location.pathname;
@@ -962,6 +966,15 @@
       });
     }
 
+    function formatParisShortDate(dateObj) {
+      return dateObj.toLocaleDateString('fr-FR', {
+        timeZone: 'Europe/Paris',
+        weekday: 'short',
+        day: '2-digit',
+        month: '2-digit'
+      });
+    }
+
     function formatParisTime(dateStr) {
       return new Date(dateStr).toLocaleTimeString('fr-FR', {
         timeZone: 'Europe/Paris',
@@ -982,6 +995,17 @@
       const m = parts.find((p) => p.type === 'month').value;
       const day = parts.find((p) => p.type === 'day').value;
       return `${y}-${m}-${day}`;
+    }
+
+    function formatCompactCheckInWhen(dateStr) {
+      const todayKey = getParisDayKey(new Date());
+      const yesterdayKey = getParisDayKey(new Date(Date.now() - 24 * 3600 * 1000));
+      const itemKey = getParisDayKey(dateStr);
+      const timeStr = formatParisTime(dateStr);
+
+      if (itemKey === todayKey) return `Aujourd’hui à ${timeStr}`;
+      if (itemKey === yesterdayKey) return `Hier à ${timeStr}`;
+      return `${formatParisShortDate(new Date(dateStr))} à ${timeStr}`;
     }
 
     function urlBase64ToUint8Array(base64String) {
@@ -1196,7 +1220,7 @@
         currentHousehold = households[0];
         document.getElementById('family-loved-badge').textContent = `Suivi de ${currentHousehold.loved_one_name}`;
 
-        const sinceDate = new Date(Date.now() - 8 * 24 * 3600 * 1000).toISOString();
+        const sinceDate = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
         const [checkInsRes, membersRes] = await Promise.all([
           sb.from('check_ins')
             .select('*')
@@ -1236,52 +1260,76 @@
         const latestTime = formatParisTime(todayList[0].created_at);
         box.classList.add('ok');
         title.textContent = `✓ Petit Coucou reçu à ${latestTime}`;
-        sub.textContent = `${currentHousehold.loved_one_name} a bien donné signe de vie aujourd’hui.`;
+        sub.textContent = `Tout va bien pour ${currentHousehold.loved_one_name} aujourd’hui.`;
       } else {
         box.classList.remove('ok');
         title.textContent = `En attente du Petit Coucou du jour`;
-        sub.textContent = `Aucun envoi enregistré depuis minuit pour ${currentHousehold.loved_one_name}.`;
+        sub.textContent = `Pas encore de Petit Coucou reçu aujourd’hui pour ${currentHousehold.loved_one_name}.`;
       }
 
       quota.textContent = `Envois aujourd’hui : ${todayList.length} / ${currentHousehold.max_per_day} maximum (espacés de 8 heures).`;
+    }
+
+    function buildHistoryRow(item) {
+      const row = document.createElement('div');
+      row.className = 'history-row';
+
+      const left = document.createElement('span');
+      left.className = 'history-when';
+      left.textContent = `👋 ${formatCompactCheckInWhen(item.created_at)}`;
+
+      const right = document.createElement('span');
+      right.className = 'history-badge';
+      right.textContent = '✓ Reçu';
+
+      row.appendChild(left);
+      row.appendChild(right);
+      return row;
     }
 
     function renderSevenDaysHistory(checkIns) {
       const container = document.getElementById('history-list');
       container.innerHTML = '';
 
-      const byDay = {};
-      checkIns.forEach((c) => {
-        const key = getParisDayKey(c.created_at);
-        if (!byDay[key]) byDay[key] = [];
-        byDay[key].push(formatParisTime(c.created_at));
-      });
+      if (!checkIns || checkIns.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'history-empty';
+        empty.textContent = 'Aucun Petit Coucou reçu au cours des 7 derniers jours.';
+        container.appendChild(empty);
+        return;
+      }
 
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(Date.now() - i * 24 * 3600 * 1000);
-        const key = getParisDayKey(d);
-        const label = i === 0 ? 'Aujourd’hui' : i === 1 ? 'Hier' : formatParisDate(d);
-        const times = byDay[key] ? byDay[key].slice().reverse() : [];
+      // Afficher uniquement le dernier Petit Coucou reçu par défaut
+      container.appendChild(buildHistoryRow(checkIns[0]));
 
-        const row = document.createElement('div');
-        row.className = 'history-row';
+      if (checkIns.length > 1) {
+        const previousItems = checkIns.slice(1);
+        const prevList = document.createElement('div');
+        prevList.className = historyExpanded ? 'history-list' : 'history-list hidden';
+        prevList.style.marginTop = '6px';
 
-        const left = document.createElement('span');
-        left.className = 'history-day';
-        left.textContent = label;
+        previousItems.forEach((item) => {
+          prevList.appendChild(buildHistoryRow(item));
+        });
 
-        const right = document.createElement('span');
-        if (times.length > 0) {
-          right.className = 'history-times';
-          right.textContent = `✓ Reçu à ${times.join(' et ')}`;
-        } else {
-          right.className = 'history-empty';
-          right.textContent = 'Aucun envoi';
-        }
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'btn btn-soft btn-sm btn-full';
+        toggleBtn.style.marginTop = '10px';
+        toggleBtn.textContent = historyExpanded
+          ? 'Masquer les précédents ▲'
+          : `Voir les précédents (${previousItems.length}) ▼`;
 
-        row.appendChild(left);
-        row.appendChild(right);
-        container.appendChild(row);
+        toggleBtn.onclick = () => {
+          historyExpanded = !historyExpanded;
+          prevList.classList.toggle('hidden', !historyExpanded);
+          toggleBtn.textContent = historyExpanded
+            ? 'Masquer les précédents ▲'
+            : `Voir les précédents (${previousItems.length}) ▼`;
+        };
+
+        container.appendChild(prevList);
+        container.appendChild(toggleBtn);
       }
     }
 
